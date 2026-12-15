@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -36,10 +37,13 @@ namespace CamTune
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern bool DestroyIcon(IntPtr handle);
 
+        private const string IconNormalResource = "CamTune.assets.camtune.ico";
+        private const string IconPreviewActiveResource = "CamTune.assets.camtune-live.ico";
+
         public TrayIconManager()
         {
-            _iconNormal = CreateTrayIcon(previewActive: false);
-            _iconPreviewActive = CreateTrayIcon(previewActive: true);
+            _iconNormal = LoadEmbeddedTrayIcon(IconNormalResource, fallbackPreviewActive: false);
+            _iconPreviewActive = LoadEmbeddedTrayIcon(IconPreviewActiveResource, fallbackPreviewActive: true);
             _menu = new ContextMenuStrip();
             _boldFont = new Font(_menu.Font, FontStyle.Bold);
             _menu.Opening += (_, _) => RebuildMenu();
@@ -137,6 +141,21 @@ namespace CamTune
             var exitItem = new ToolStripMenuItem("Exit");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
+        }
+
+        private static Icon LoadEmbeddedTrayIcon(string resourceName, bool fallbackPreviewActive)
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+                if (stream != null)
+                {
+                    return new Icon(stream, SystemInformation.SmallIconSize);
+                }
+            }
+            catch { }
+
+            return CreateTrayIcon(fallbackPreviewActive);
         }
 
         private static Icon CreateTrayIcon(bool previewActive)

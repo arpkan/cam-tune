@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
@@ -306,6 +307,44 @@ namespace CamTune
             Topmost = _settings.AlwaysOnTop;
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
+            Icon = LoadEmbeddedWindowIcon();
+        }
+
+        private static ImageSource? LoadEmbeddedPngImage(string resourceName)
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+                if (stream == null) return null;
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static ImageSource? LoadEmbeddedWindowIcon()
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly()
+                    .GetManifestResourceStream("CamTune.assets.camtune.ico");
+                if (stream == null) return null;
+                var frame = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                frame.Freeze();
+                return frame;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private void ApplyThemeResources()
@@ -712,16 +751,44 @@ namespace CamTune
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
+            var headerLogoHost = new Grid
+            {
+                Width = 22,
+                Height = 20,
+                Margin = new Thickness(0, 0, 7, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var headerLogoSrc = LoadEmbeddedPngImage("CamTune.assets.camtune.png");
+            if (headerLogoSrc != null)
+            {
+                var headerLogoImg = new Image
+                {
+                    Source = headerLogoSrc,
+                    Width = 20,
+                    Height = 20,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    SnapsToDevicePixels = true
+                };
+                RenderOptions.SetBitmapScalingMode(headerLogoImg, BitmapScalingMode.HighQuality);
+                headerLogoHost.Children.Add(headerLogoImg);
+            }
+
             _statusDot = new Ellipse
             {
                 Width = 8,
                 Height = 8,
-                Margin = new Thickness(2, 0, 7, 0),
-                VerticalAlignment = VerticalAlignment.Center
+                StrokeThickness = 1.5,
+                HorizontalAlignment = headerLogoSrc != null ? HorizontalAlignment.Right : HorizontalAlignment.Center,
+                VerticalAlignment = headerLogoSrc != null ? VerticalAlignment.Top : VerticalAlignment.Center,
+                Margin = headerLogoSrc != null ? new Thickness(0, -1, -1, 0) : new Thickness(0)
             };
             BindRes(_statusDot, Shape.FillProperty, "BrushSuccess");
-            Grid.SetColumn(_statusDot, 0);
-            titleGrid.Children.Add(_statusDot);
+            BindRes(_statusDot, Shape.StrokeProperty, "BrushCardBg");
+            headerLogoHost.Children.Add(_statusDot);
+            Grid.SetColumn(headerLogoHost, 0);
+            titleGrid.Children.Add(headerLogoHost);
 
             var titleText = new TextBlock
             {

@@ -395,7 +395,22 @@
                 <!-- Header Bar (4 actions: Live Preview, Pin, Settings, Hide) -->
                 <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
                   <div class="flex items-center gap-2 min-w-0 cursor-move" title="Drag here to move widget">
-                    <span id="hdr-dot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"></span>
+                    <span class="relative inline-flex items-center justify-center w-5 h-5 shrink-0">
+                      <svg class="w-5 h-5" viewBox="0 0 100 100" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="hdr-ct-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#0d9488"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+                          <linearGradient id="hdr-ct-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0fdf9" stop-opacity="0.94"/><stop offset="100%" stop-color="#a7f3d0" stop-opacity="0.72"/></linearGradient>
+                        </defs>
+                        <rect x="26" y="11" width="63" height="58" rx="19" fill="url(#hdr-ct-back)"/>
+                        <rect x="9" y="26" width="73" height="57" rx="19" fill="url(#hdr-ct-glass)" stroke="rgba(255,255,255,0.88)" stroke-width="2.2"/>
+                        <circle cx="45.5" cy="54.5" r="19.5" fill="#0f172a"/>
+                        <circle cx="45.5" cy="54.5" r="12.2" fill="url(#hdr-ct-back)"/>
+                        <circle cx="45.5" cy="54.5" r="5.6" fill="#09131c"/>
+                        <circle cx="41" cy="50" r="3.3" fill="#ffffff"/>
+                        <circle cx="69" cy="39.5" r="4" fill="#0f172a" fill-opacity="0.65"/>
+                      </svg>
+                      <span id="hdr-dot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full transition-colors" style="box-shadow:0 0 0 1.5px var(--w-card);"></span>
+                    </span>
                     <span class="text-xs font-semibold truncate" style="color:var(--w-text);">CamTune</span>
                     <button id="hdr-live-pill" onclick="togglePreview()" title="Click to close Live Preview"
                       class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer btn-semantic shrink-0"

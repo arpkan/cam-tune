@@ -12,13 +12,17 @@
     <RootNamespace>CamTune</RootNamespace>
     <AssemblyTitle>CamTune</AssemblyTitle>
     <Product>CamTune</Product>
-    <Version>2.0.0</Version>
-    <Description>Lightweight native Windows 11 floating widget for live webcam adjustments including focus, exposure, white balance, presets, and collapsible preview.</Description>
+    <Version>2.1.0</Version>
+    <ApplicationIcon>assets\camtune.ico</ApplicationIcon>
+    <Description>Lightweight native Windows 11 floating widget for live webcam adjustments including focus, exposure, white balance, presets, and zero-shift side-docked preview.</Description>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="assets\camtune.ico" LogicalName="CamTune.assets.camtune.ico" />
+    <EmbeddedResource Include="assets\camtune-live.ico" LogicalName="CamTune.assets.camtune-live.ico" />
+    <EmbeddedResource Include="assets\camtune.png" LogicalName="CamTune.assets.camtune.png" />
   </ItemGroup>
 </Project>
