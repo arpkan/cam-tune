@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamTune — UI Design v2.0</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --background: #0f1117;
+      --content: #161922;
+      --card: #1d212c;
+      --card-border: #32394a;
+      --border: #2a3040;
+      --foreground: #eef1f7;
+      --muted-foreground: #9aa3b5;
+      --placeholder: #6e778a;
+      --primary: #60cdff;
+      --primary-foreground: #09131c;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f5f7fb;
+        --content: #eef2f7;
+        --card: #ffffff;
+        --card-border: #cfd7e6;
+        --border: #d8dee9;
+        --foreground: #161b26;
+        --muted-foreground: #556075;
+        --placeholder: #808b9f;
+        --primary: #0067c0;
+        --primary-foreground: #ffffff;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+      }
+    }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    /* Windows 11 Widget Fluent Theme Tokens (100% Unified with AudioRoute) */
+    .win-shell[data-widget-theme="dark"] {
+      --w-card: rgba(25, 28, 36, 0.96);
+      --w-card-border: rgba(255, 255, 255, 0.22);
+      --w-card-top-spec: rgba(255, 255, 255, 0.14);
+      --w-section: rgba(255, 255, 255, 0.055);
+      --w-section-sys: rgba(96, 205, 255, 0.05);
+      --w-section-border: rgba(255, 255, 255, 0.11);
+      --w-control: #20242e;
+      --w-control-border: #2f3648;
+      --w-text: #eef1f7;
+      --w-muted: #9aa3b5;
+      --w-accent: #60cdff;
+      --w-accent-fg: #09131c;
+      --w-accent-bg: rgba(96, 205, 255, 0.17);
+      --w-success: #6ee7b7;
+      --w-success-fg: #082018;
+      --w-success-bg: rgba(110, 231, 183, 0.16);
+      --w-error: #f87171;
+      --w-error-bg: rgba(239, 68, 68, 0.18);
+      --w-toast: rgba(22, 42, 56, 0.97);
+      --w-popover: rgba(28, 32, 43, 0.98);
+      --w-scrim: rgba(9, 12, 18, 0.56);
+      --w-track: rgba(255, 255, 255, 0.17);
+      --w-thumb-bg: #2a2e38;
+      --w-hover: rgba(255, 255, 255, 0.11);
+      --w-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+    .win-shell[data-widget-theme="light"] {
+      --w-card: rgba(249, 250, 253, 0.97);
+      --w-card-border: rgba(22, 27, 38, 0.14);
+      --w-card-top-spec: rgba(255, 255, 255, 0.95);
+      --w-section: rgba(22, 27, 38, 0.035);
+      --w-section-sys: rgba(0, 103, 192, 0.055);
+      --w-section-border: rgba(22, 27, 38, 0.10);
+      --w-control: #ffffff;
+      --w-control-border: #cfd7e6;
+      --w-text: #161b26;
+      --w-muted: #5a657b;
+      --w-accent: #0067c0;
+      --w-accent-fg: #ffffff;
+      --w-accent-bg: rgba(0, 103, 192, 0.12);
+      --w-success: #0f7b4c;
+      --w-success-fg: #ffffff;
+      --w-success-bg: rgba(15, 123, 76, 0.12);
+      --w-error: #c42b1c;
+      --w-error-bg: rgba(196, 43, 28, 0.11);
+      --w-toast: rgba(24, 34, 48, 0.96);
+      --w-popover: rgba(255, 255, 255, 0.98);
+      --w-scrim: rgba(15, 23, 42, 0.28);
+      --w-track: rgba(22, 27, 38, 0.15);
+      --w-thumb-bg: #ffffff;
+      --w-hover: rgba(0, 0, 0, 0.05);
+      --w-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .win-card {
+      background: var(--w-card);
+      border: 1px solid var(--w-card-border);
+      box-shadow: inset 0 1px 0 var(--w-card-top-spec), var(--w-shadow);
+      color: var(--w-text);
+    }
+
+    .btn-semantic {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+    .btn-semantic::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      transition: background 0.14s ease;
+    }
+    .btn-semantic:hover::after {
+      background: var(--w-hover);
+    }
+
+    .fluent-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3.5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .fluent-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--w-thumb-bg);
+      border: 3px solid var(--slider-accent, #60cdff);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      transition: transform 0.12s ease;
+    }
+    .fluent-range::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    .widget-scroll::-webkit-scrollbar { width: 6px; }
+    .widget-scroll::-webkit-scrollbar-track { background: transparent; }
+    .widget-scroll::-webkit-scrollbar-thumb {
+      background: rgba(154, 163, 181, 0.35);
+      border-radius: 999px;
+    }
+    .widget-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(96, 205, 255, 0.65);
+    }
+
+    .desktop-stage {
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(96, 205, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(110, 231, 183, 0.12), transparent 48%);
+    }
+
+    .fluent-switch {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fluent-switch-knob {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      position: absolute;
+      top: 2px;
+      transition: left 0.16s ease, background 0.16s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim { animation: toastIn 0.16s ease-out; }
+
+    @keyframes popoverIn {
+      from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .popover-anim { animation: popoverIn 0.14s ease-out; }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .live-pulse { animation: livePulse 1.5s ease-in-out infinite; }
+
+    /* Interactive Edge & Corner Resize Handles */
+    .resize-handle {
+      position: absolute;
+      z-index: 25;
+      touch-action: none;
+    }
+    .resize-handle-e { top: 12px; bottom: 14px; right: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-w { top: 12px; bottom: 14px; left: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-s { left: 14px; right: 14px; bottom: -4px; height: 9px; cursor: ns-resize; }
+    .resize-handle-se {
+      right: 0; bottom: 0; width: 16px; height: 16px;
+      cursor: nwse-resize;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 3px;
+      color: var(--w-muted);
+      opacity: 0.5;
+      transition: opacity 0.14s ease, color 0.14s ease;
+    }
+    .resize-handle-se:hover,
+    .win-card.is-resizing .resize-handle-se {
+      opacity: 1;
+      color: var(--w-accent);
+    }
+    .win-card.is-resizing { border-color: var(--w-accent); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header & Theme Switch -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.0)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Zero-Shift · Side Preview · AudioRoute Suite</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Ultra-compact floating webcam tuner with a <strong class="text-[var(--foreground)]">zero-shift side-docked Live Preview</strong>, <strong class="text-[var(--foreground)]">floating Save Preset popover</strong>, <strong class="text-[var(--foreground)]">zero-jump tabbed controls</strong>, and full <strong class="text-[var(--foreground)]">AudioRoute</strong> visual &amp; scaling consistency.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.0 →</a>
+          <span class="text-xs text-[var(--muted-foreground)]">·</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Try toggling Live Preview or + Save — notice controls stay 100% motionless!</span>
+        </div>
+      </div>
+
+      <!-- Widget Theme Control -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-xs text-[var(--muted-foreground)]">Widget Theme:</span>
+        <div class="inline-flex rounded-xl p-1 bg-[var(--card)] border border-[var(--border)]">
+          <button id="theme-dark" onclick="setWidgetTheme('dark')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Dark</button>
+          <button id="theme-light" onclick="setWidgetTheme('light')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- View Scenario Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Scenarios:</span>
+      <button data-scenario="compact" onclick="applyScenario('compact')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Compact Controls (~318 px)</button>
+      <button data-scenario="preview" onclick="applyScenario('preview')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Side-Docked Live Preview</button>
+      <button data-scenario="save-preset" onclick="applyScenario('save-preset')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Save Preset Overlay</button>
+      <button data-scenario="image-tab" onclick="applyScenario('image-tab')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Image Tab</button>
+      <button data-scenario="settings" onclick="applyScenario('settings')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Settings &amp; Aliases</button>
+      <button onclick="resetDemo()" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">Reset Demo</button>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Simulated Windows 11 Desktop Stage + Zero-Shift Sidecar Preview + Floating Controls + Tray -->
+      <div class="lg:col-span-8 space-y-4">
+        <div id="desktop-stage" class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-5 flex flex-col gap-4 overflow-hidden">
+
+          <!-- Stage Toolbar: Dock Side + Resize Presets + Live Dimensions -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+              <span>Screen Anchor:</span>
+              <button onclick="setDockSide('right')" id="dock-right" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">Right Edge (Preview ←)</button>
+              <button onclick="setDockSide('left')" id="dock-left" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">Left Edge (→ Preview)</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setCardPreset(380, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="default">380 × Auto</button>
+              <button onclick="setCardPreset(490, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="wide">490 Wide</button>
+              <button onclick="setCardPreset(380, 440)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="tall">Tall All</button>
+              <span id="size-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            </div>
+          </div>
+
+          <!-- Desktop Anchor Arena: Controls stay strictly pinned on the anchored side when Preview toggles! -->
+          <div id="anchor-arena" class="w-full min-h-[345px] flex items-start py-1 transition-none">
+            <div id="win-shell" class="win-shell flex items-stretch gap-2 max-w-full" data-widget-theme="dark">
+
+              <!-- SIDE-DOCKED LIVE PREVIEW DRAWER (Opens outward to Left or Right — ZERO shift to controls!) -->
+              <div id="preview-drawer" class="hidden win-card rounded-[14px] p-2.5 flex-col relative select-none shrink-0" style="width:268px;">
+                <!-- Outer edge resize handle for preview width -->
+                <div id="preview-resize-handle" class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'preview')" title="Drag outer edge to resize Live Preview width"></div>
+
+                <!-- Simulated Live Camera Viewport (responds to Focus/Exposure/Zoom/Brightness/Contrast/WB/Saturation/Mirror live!) -->
+                <div class="relative flex-1 min-h-[210px] rounded-[10px] overflow-hidden bg-black border" style="border-color:var(--w-section-border);">
+                  <div id="sim-camera-scene" class="w-full h-full relative transition-transform duration-100">
+                    <!-- Rich stylized studio webcam scene -->
+                    <svg id="sim-camera-svg" class="w-full h-full" viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice">
+                      <defs>
+                        <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#1e293b"/>
+                          <stop offset="55%" stop-color="#273244"/>
+                          <stop offset="100%" stop-color="#191e2b"/>
+                        </linearGradient>
+                        <radialGradient id="lampGlow" cx="82%" cy="28%" r="36%">
+                          <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.58"/>
+                          <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.18"/>
+                          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                        </radialGradient>
+                        <radialGradient id="keyLight" cx="35%" cy="38%" r="55%">
+                          <stop offset="0%" stop-color="#60cdff" stop-opacity="0.22"/>
+                          <stop offset="100%" stop-color="#60cdff" stop-opacity="0"/>
+                        </radialGradient>
+                      </defs>
+                      <!-- Room backdrop -->
+                      <rect width="320" height="240" fill="url(#wallGrad)"/>
+                      <rect width="320" height="240" fill="url(#lampGlow)"/>
+                      <rect width="320" height="240" fill="url(#keyLight)"/>
+                      <!-- Bookshelf & plant silhouette -->
+                      <rect x="18" y="42" width="64" height="8" rx="2" fill="#334155" opacity="0.7"/>
+                      <rect x="24" y="22" width="12" height="20" rx="1.5" fill="#475569"/>
+                      <rect x="38" y="26" width="10" height="16" rx="1.5" fill="#3b82f6" opacity="0.55"/>
+                      <rect x="52" y="20" width="14" height="22" rx="1.5" fill="#64748b"/>
+                      <circle cx="262" cy="68" r="14" fill="#fde68a" opacity="0.88"/>
+                      <rect x="259" y="82" width="6" height="44" rx="2" fill="#475569"/>
+                      <ellipse cx="262" cy="126" rx="18" ry="5" fill="#334155"/>
+                      <!-- Subtle desk plant -->
+                      <path d="M52 170 C36 146 32 134 46 122 C54 138 56 152 58 170 Z" fill="#10b981" opacity="0.65"/>
+                      <path d="M58 170 C62 142 74 132 82 140 C74 156 66 164 62 170 Z" fill="#34d399" opacity="0.55"/>
+                      <rect x="44" y="168" width="26" height="20" rx="3" fill="#475569"/>
+                      <!-- Subject portrait (head & shoulders) -->
+                      <path d="M96 240 C102 184 128 166 160 166 C192 166 218 184 224 240 Z" fill="#334155"/>
+                      <path d="M138 168 L160 192 L182 168" fill="none" stroke="#60cdff" stroke-width="2.5" opacity="0.6"/>
+                      <rect x="148" y="140" width="24" height="32" rx="10" fill="#e2b49a"/>
+                      <ellipse cx="160" cy="112" rx="33" ry="40" fill="#ecc3aa"/>
+                      <!-- Hair & glasses detail -->
+                      <path d="M126 108 C126 74 142 64 160 64 C180 64 195 76 194 108 C186 90 176 84 160 84 C144 84 134 90 126 108 Z" fill="#1e293b"/>
+                      <rect x="137" y="106" width="18" height="11" rx="4" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+                      <rect x="165" y="106" width="18" height="11" rx="4" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+                      <line x1="155" y1="111" x2="165" y2="111" stroke="#1e293b" stroke-width="2"/>
+                      <circle cx="146" cy="111.5" r="2.2" fill="#1e293b"/>
+                      <circle cx="174" cy="111.5" r="2.2" fill="#1e293b"/>
+                      <path d="M150 131 Q160 138 170 131" fill="none" stroke="#9f6c56" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    <!-- White balance warm/cool tint overlay -->
+                    <div id="sim-wb-tint" class="absolute inset-0 pointer-events-none"></div>
+                  </div>
+
+                  <!-- Top overlay bar: Camera Alias + Close -->
+                  <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
+                    <span id="preview-cam-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium" style="background:rgba(15,18,26,0.72);color:#eef1f7;border:1px solid rgba(255,255,255,0.16);">
+                      <span class="w-1.5 h-1.5 rounded-full live-pulse" style="background:#6ee7b7;"></span>
+                      <span id="preview-cam-name">HelloCam</span>
+                    </span>
+                    <button onclick="togglePreview()" title="Close Live Preview (releases camera LED)"
+                      class="pointer-events-auto w-6 h-6 rounded-md flex items-center justify-center text-xs cursor-pointer"
+                      style="background:rgba(15,18,26,0.72);color:#eef1f7;border:1px solid rgba(255,255,255,0.18);">✕</button>
+                  </div>
+
+                  <!-- Bottom overlay bar: Resolution + Fit/Fill + Mirror -->
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-mono" style="background:rgba(15,18,26,0.72);color:#eef1f7;">1280×720</span>
+                    <div class="flex items-center gap-1">
+                      <button onclick="togglePreviewCrop()" id="preview-crop-btn" title="Toggle Fit / Fill crop"
+                        class="px-2 py-0.5 rounded-md text-xs font-medium cursor-pointer"
+                        style="background:rgba(15,18,26,0.72);color:#eef1f7;border:1px solid rgba(255,255,255,0.2);">Fill</button>
+                      <button onclick="toggleMirror()" id="preview-mirror-btn" title="Flip preview horizontally"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium cursor-pointer"
+                        style="background:rgba(15,18,26,0.72);color:#eef1f7;border:1px solid rgba(255,255,255,0.2);">Mirror</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- MAIN FLOATING CONTROLS CARD (Pinned motionless on screen!) -->
+              <div id="win-controls" class="win-card flex flex-col max-w-full rounded-[14px] p-3 relative select-none shrink-0" style="width:380px;">
+                <!-- Interactive Edge & Corner Resize Handles -->
+                <div class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'w')" title="Drag left edge to resize width"></div>
+                <div class="resize-handle resize-handle-e" onpointerdown="startResize(event, 'e')" title="Drag right edge to resize width"></div>
+                <div class="resize-handle resize-handle-s" onpointerdown="startResize(event, 's')" ondblclick="resetCardHeight()" title="Drag bottom edge to resize height · Double-click for Auto-fit"></div>
+                <div class="resize-handle resize-handle-se" onpointerdown="startResize(event, 'se')" ondblclick="resetCardHeight()" title="Drag corner to resize width &amp; height · Double-click for Auto-fit">
+                  <svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                    <path d="M9 4.5 L4.5 9 M9 7.8 L7.8 9" />
+                  </svg>
+                </div>
+
+                <!-- Header Bar (4 actions: Live Preview, Pin, Settings, Hide) -->
+                <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+                  <div class="flex items-center gap-2 min-w-0 cursor-move" title="Drag here to move widget">
+                    <span id="hdr-dot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"></span>
+                    <span class="text-xs font-semibold truncate" style="color:var(--w-text);">CamTune</span>
+                    <button id="hdr-live-pill" onclick="togglePreview()" title="Click to close Live Preview"
+                      class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer btn-semantic shrink-0"
+                      style="background:var(--w-accent-bg);color:var(--w-accent);border:1px solid var(--w-accent);">
+                      <span class="w-1.5 h-1.5 rounded-full live-pulse" style="background:var(--w-accent);"></span>
+                      <span>LIVE</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0" id="header-actions"></div>
+                </div>
+
+                <!-- Scrollable Card Body (Main View or Locked-Height Settings View) -->
+                <div id="widget-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5"></div>
+
+                <!-- ZERO-SHIFT FLOATING SAVE PRESET POPOVER (Layered over card — 0 px layout shift!) -->
+                <div id="preset-popover-scrim" onclick="closePresetOverlay()" class="hidden absolute inset-0 z-20 rounded-[14px]" style="background:var(--w-scrim);"></div>
+                <div id="preset-popover" class="hidden absolute left-3 right-3 top-11 z-30 rounded-[11px] p-3 shadow-2xl popover-anim space-y-2.5"
+                  style="background:var(--w-popover);border:1px solid var(--w-accent);">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold" style="color:var(--w-text);">Save Camera Preset</span>
+                    <button onclick="closePresetOverlay()" title="Cancel (Esc)"
+                      class="w-6 h-6 rounded-md flex items-center justify-center text-xs cursor-pointer"
+                      style="color:var(--w-muted);">✕</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input id="preset-name-input" type="text" maxlength="24" placeholder="Preset name (e.g. Studio)…"
+                      onkeydown="if(event.key==='Enter') commitSavePreset(); else if(event.key==='Escape') closePresetOverlay();"
+                      class="flex-1 min-w-0 px-2.5 py-1.5 rounded-[7px] text-xs outline-none"
+                      style="background:var(--w-control);border:1px solid var(--w-accent);color:var(--w-text);" />
+                    <button onclick="commitSavePreset()"
+                      class="btn-semantic px-3 py-1.5 rounded-[7px] text-xs font-semibold cursor-pointer shrink-0"
+                      style="background:var(--w-accent);color:var(--w-accent-fg);">Save</button>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-xs" style="color:var(--w-muted);">Quick 1-tap names:</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button onclick="quickSavePreset('Day')" class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Day</button>
+                      <button onclick="quickSavePreset('Night')" class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Night</button>
+                      <button onclick="quickSavePreset('Close-up')" class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Close-up</button>
+                      <button onclick="quickSavePreset('Meeting')" class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Meeting</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Non-Resizing Floating Toast Overlay (with 4.5 s Undo on preset delete) -->
+                <div id="toast-overlay" class="hidden absolute left-2.5 right-2.5 bottom-2.5 z-30 toast-anim">
+                  <div class="rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs shadow-lg"
+                    style="background:var(--w-toast);border:1px solid var(--w-accent);color:#eef1f7;">
+                    <span id="toast-msg" class="truncate"></span>
+                    <button id="toast-undo-btn" onclick="undoDeletePreset()"
+                      class="hidden px-2 py-0.5 rounded-md font-semibold text-xs shrink-0 cursor-pointer"
+                      style="background:var(--w-accent);color:var(--w-accent-fg);">
+                      Undo
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Simulated Windows System Tray Strip -->
+          <div class="w-full pt-1 flex justify-end">
+            <div class="w-full max-w-[380px] flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+                <span class="font-medium text-[var(--foreground)]">System Tray</span>
+                <span id="tray-status-note" class="text-xs"></span>
+              </div>
+              <div class="relative">
+                <button id="tray-icon-btn" onclick="toggleTrayMenu()" title="Click to open tray context menu"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer relative">
+                  <svg class="w-5 h-5" viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="14" fill="#1d212c" stroke="#60cdff" stroke-width="2"/>
+                    <circle cx="16" cy="16" r="7.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+                    <circle cx="16" cy="16" r="3.5" fill="#60cdff"/>
+                    <circle cx="14.5" cy="14.5" r="1.2" fill="#ffffff"/>
+                  </svg>
+                  <span id="tray-live-dot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--card)]" style="background:#6ee7b7;"></span>
+                </button>
+                <div id="tray-menu" class="hidden absolute right-0 bottom-10 z-40 w-56 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-1.5 text-xs space-y-0.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Walkthrough -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive Walkthrough</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Click to test</span>
+          </div>
+          <div id="callout-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document Revision History -->
+    <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.0</span>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.0 · 2026-12-15</span>
+          <span class="text-[var(--muted-foreground)]">Initial standalone v2 interactive UI design aligning <strong class="text-[var(--foreground)]">CamTune</strong> with the <strong class="text-[var(--foreground)]">AudioRoute</strong> design system: zero-shift side-docked Live Preview drawer (smart left/right screen anchoring with live visual filter simulation), zero-shift floating Save Preset popover + 4.5 s Undo delete toast, unified 2-row Camera + Presets top card, zero-jump tabbed tuning card (<code>Lens</code> / <code>Image</code> / <code>More</code> / <code>All</code>, ~318 px tall), free 2-axis resizing, per-monitor UI Size stepper + presets, Fluent toggle switches, and Dark/Light theme sync.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SVG = {
+      cam: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-2.5v9L16 14z"/></svg>`,
+      pin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8c0 .8-.5 1.4-1.1 1.7l-1.8.9c-.7.4-1.1 1.1-1.1 1.8V16h14v-.8c0-.7-.4-1.4-1.1-1.8l-1.8-.9c-.6-.3-1.1-.9-1.1-1.7V6l1-1V4H8v1l1 1z"/></svg>`,
+      gear: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      min: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>`,
+      refresh: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg>`,
+      reset: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4.5h4.5"/></svg>`,
+      check: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg>`
+    };
+
+    const CALLOUTS = [
+      {
+        id: 'side-preview',
+        tag: 'Spec §3.1',
+        title: 'Zero-Shift Side-Docked Live Preview',
+        desc: 'Opens outward to the Left (when right-docked) or Right (when left-docked) at the exact card height. Every slider stays 100% motionless — drag sliders to see live preview changes!',
+        action: () => { applyScenario('preview'); }
+      },
+      {
+        id: 'preset-overlay',
+        tag: 'Spec §3.2',
+        title: 'Zero-Shift Floating Save Preset Popover',
+        desc: 'Clicking + Save opens a floating overlay over the card (0 px shift) with 1-tap quick names. Deleting a preset triggers a non-resizing 4.5 s Undo toast.',
+        action: () => { applyScenario('save-preset'); }
+      },
+      {
+        id: 'compact-tabs',
+        tag: 'Spec §3.3',
+        title: 'Ultra-Compact Zero-Jump Tabs (~318 px)',
+        desc: 'Unified Camera + Presets bar + steady-height Lens / Image / More / All tabs cut vertical height by ~45% with zero jumping between tabs.',
+        action: () => { applyScenario('image-tab'); }
+      },
+      {
+        id: 'auto-manual',
+        tag: 'Spec §3.3',
+        title: 'Smart Auto-to-Manual & Wheel Sliders',
+        desc: 'Dragging or mouse-wheeling an Auto slider seamlessly switches to Manual; double-click any label to reset that single property; tabular numerals prevent jitter.',
+        action: () => { state.view = 'main'; state.activeTab = 'Lens'; state.presetPopoverOpen = false; render(); }
+      },
+      {
+        id: 'resize',
+        tag: 'Spec §2.1',
+        title: 'Free 2-Axis Resizing (AudioRoute v2.4 Parity)',
+        desc: 'Drag edges or the bottom-right corner grip to widen for single-row chips or drag taller to view all sliders at once. Double-click bottom/corner to restore Auto-fit.',
+        action: () => { state.view = 'main'; state.activeTab = 'All'; setCardPreset(490, 440); showToast('Resized to 490 × 440 px — All sliders visible'); }
+      },
+      {
+        id: 'settings-parity',
+        tag: 'Spec §4',
+        title: 'AudioRoute-Consistent Settings & Scale',
+        desc: 'Locked-height Settings subview with [ − ] % [ + ] per-monitor UI Size stepper (85%–160%), Fluent pill toggle switches, editable camera aliases, and Reset Position & Size.',
+        action: () => { applyScenario('settings'); }
+      }
+    ];
+
+    let state = {};
+    let toastTimer = null;
+
+    function createDefaultProps() {
+      return [
+        // Lens (IAMCameraControl)
+        { id: 'Focus', label: 'Focus', section: 'Lens', min: 0, max: 255, step: 5, def: 30, value: 30, isAuto: true, supportsAuto: true },
+        { id: 'Exposure', label: 'Exposure', section: 'Lens', min: -11, max: -2, step: 1, def: -6, value: -6, isAuto: true, supportsAuto: true },
+        { id: 'Zoom', label: 'Zoom', section: 'Lens', min: 100, max: 300, step: 10, def: 100, value: 110, isAuto: false, supportsAuto: false },
+        // Image (IAMVideoProcAmp)
+        { id: 'Brightness', label: 'Brightness', section: 'Image', min: 0, max: 255, step: 1, def: 128, value: 134, isAuto: false, supportsAuto: false },
+        { id: 'Contrast', label: 'Contrast', section: 'Image', min: 0, max: 255, step: 1, def: 128, value: 132, isAuto: false, supportsAuto: false },
+        { id: 'WhiteBalance', label: 'White Bal', section: 'Image', min: 2800, max: 6500, step: 100, def: 4600, value: 4600, isAuto: true, supportsAuto: true },
+        { id: 'Saturation', label: 'Saturation', section: 'Image', min: 0, max: 255, step: 1, def: 128, value: 130, isAuto: false, supportsAuto: false },
+        { id: 'Sharpness', label: 'Sharpness', section: 'Image', min: 0, max: 255, step: 1, def: 128, value: 140, isAuto: false, supportsAuto: false },
+        // More
+        { id: 'Pan', label: 'Pan', section: 'More', min: -10, max: 10, step: 1, def: 0, value: 0, isAuto: false, supportsAuto: false },
+        { id: 'Tilt', label: 'Tilt', section: 'More', min: -10, max: 10, step: 1, def: 0, value: 0, isAuto: false, supportsAuto: false },
+        { id: 'BacklightComp', label: 'Backlight', section: 'More', min: 0, max: 2, step: 1, def: 1, value: 1, isAuto: false, supportsAuto: false },
+        { id: 'Gain', label: 'Gain', section: 'More', min: 0, max: 255, step: 5, def: 64, value: 64, isAuto: false, supportsAuto: false },
+        { id: 'Gamma', label: 'Gamma', section: 'More', min: 100, max: 500, step: 10, def: 180, value: 180, isAuto: false, supportsAuto: false },
+        { id: 'Hue', label: 'Hue', section: 'More', min: -180, max: 180, step: 5, def: 0, value: 0, isAuto: false, supportsAuto: false }
+      ];
+    }
+
+    function initState() {
+      state = {
+        widgetTheme: 'dark',
+        themePref: 'Auto',
+        view: 'main',
+        activeTab: 'Lens',
+        dockSide: 'right',
+        previewOpen: false,
+        mirrorPreview: true,
+        previewFill: true,
+        presetPopoverOpen: false,
+        pinnedTop: true,
+        startup: true,
+        hotkeys: true,
+        scale: 125,
+        cardWidth: 380,
+        cardHeight: null,
+        lockedBodyHeight: 284,
+        previewWidth: 268,
+        trayMenuOpen: false,
+        activeCallout: null,
+        lastDeletedPreset: null,
+        cameras: [
+          { id: 'hellocam', alias: 'HelloCam', full: 'NexiGo HelloCam Pro USB Webcam', controls: 14, ir: false, hidden: false },
+          { id: 'surface', alias: 'Surface Front', full: 'Surface Camera Front', controls: 8, ir: false, hidden: false },
+          { id: 'ir', alias: 'Windows IR', full: 'Surface IR Camera Front', controls: 0, ir: true, hidden: true }
+        ],
+        activeCameraId: 'hellocam',
+        props: createDefaultProps(),
+        activePresetName: 'Meeting',
+        presets: [
+          {
+            name: 'Day', cameraId: 'hellocam',
+            values: { Focus: { v: 25, a: true }, Exposure: { v: -7, a: false }, Brightness: { v: 124, a: false }, WhiteBalance: { v: 5400, a: false }, Saturation: { v: 128, a: false }, Zoom: { v: 100, a: false } }
+          },
+          {
+            name: 'Meeting', cameraId: 'hellocam',
+            values: { Focus: { v: 30, a: true }, Exposure: { v: -6, a: true }, Brightness: { v: 134, a: false }, WhiteBalance: { v: 4600, a: true }, Saturation: { v: 130, a: false }, Zoom: { v: 110, a: false } }
+          },
+          {
+            name: 'Night', cameraId: 'hellocam',
+            values: { Focus: { v: 40, a: false }, Exposure: { v: -4, a: false }, Brightness: { v: 152, a: false }, WhiteBalance: { v: 3600, a: false }, Saturation: { v: 138, a: false }, Zoom: { v: 115, a: false } }
+          }
+        ]
+      };
+    }
+
+    function setWidgetTheme(theme) {
+      state.widgetTheme = theme;
+      state.themePref = theme === 'dark' ? 'Dark' : 'Light';
+      render();
+    }
+
+    function setDockSide(side) {
+      state.dockSide = side;
+      render();
+    }
+
+    function toggleSettingsView() {
+      if (state.view !== 'settings') {
+        const body = document.getElementById('widget-body');
+        if (body) state.lockedBodyHeight = Math.round(body.getBoundingClientRect().height);
+        state.view = 'settings';
+      } else {
+        state.view = 'main';
+      }
+      state.presetPopoverOpen = false;
+      render();
+    }
+
+    function applyScenario(name) {
+      state.trayMenuOpen = false;
+      state.presetPopoverOpen = false;
+      if (name === 'compact') {
+        state.view = 'main'; state.previewOpen = false; state.activeTab = 'Lens';
+        state.cardWidth = 380; state.cardHeight = null;
+      } else if (name === 'preview') {
+        state.view = 'main'; state.previewOpen = true; state.activeTab = 'Lens';
+        state.cardWidth = 380; state.cardHeight = null;
+      } else if (name === 'save-preset') {
+        state.view = 'main'; state.presetPopoverOpen = true;
+      } else if (name === 'image-tab') {
+        state.view = 'main'; state.activeTab = 'Image';
+      } else if (name === 'settings') {
+        const body = document.getElementById('widget-body');
+        if (state.view === 'main' && body) state.lockedBodyHeight = Math.round(body.getBoundingClientRect().height);
+        state.view = 'settings'; state.presetPopoverOpen = false;
+      }
+      render();
+      if (name === 'save-preset') {
+        setTimeout(() => { const inp = document.getElementById('preset-name-input'); if (inp) inp.focus(); }, 30);
+      }
+    }
+
+    function resetDemo() {
+      initState();
+      hideToast();
+      render();
+    }
+
+    function showToast(msg, canUndo = false) {
+      const box = document.getElementById('toast-overlay');
+      const txt = document.getElementById('toast-msg');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      txt.textContent = msg;
+      undoBtn.classList.toggle('hidden', !canUndo);
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.classList.add('hidden'); }, canUndo ? 4500 : 2300);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-overlay').classList.add('hidden');
+      clearTimeout(toastTimer);
+    }
+
+    function formatValue(prop) {
+      if (prop.id === 'WhiteBalance') return `${prop.value}K`;
+      return String(prop.value);
+    }
+
+    function getVisibleCameras() {
+      const vis = state.cameras.filter(c => !c.hidden);
+      return vis.length ? vis : state.cameras;
+    }
+
+    function getActiveCamera() {
+      return state.cameras.find(c => c.id === state.activeCameraId) || state.cameras[0];
+    }
+
+    function selectCamera(id) {
+      state.activeCameraId = id;
+      state.activePresetName = null;
+      render();
+      const cam = getActiveCamera();
+      showToast(`Camera → ${cam.alias}`);
+    }
+
+    function togglePreview() {
+      state.previewOpen = !state.previewOpen;
+      if (state.previewOpen && state.view === 'settings') state.view = 'main';
+      render();
+      showToast(state.previewOpen ? 'Live Preview opened (0 px shift)' : 'Live Preview closed — LED off');
+    }
+
+    function toggleMirror() {
+      state.mirrorPreview = !state.mirrorPreview;
+      render();
+      showToast(state.mirrorPreview ? 'Preview mirrored' : 'Preview unmirrored');
+    }
+
+    function togglePreviewCrop() {
+      state.previewFill = !state.previewFill;
+      render();
+    }
+
+    function openPresetOverlay() {
+      state.presetPopoverOpen = true;
+      render();
+      setTimeout(() => {
+        const inp = document.getElementById('preset-name-input');
+        if (inp) { inp.value = ''; inp.focus(); }
+      }, 20);
+    }
+
+    function closePresetOverlay() {
+      if (!state.presetPopoverOpen) return;
+      state.presetPopoverOpen = false;
+      render();
+    }
+
+    function quickSavePreset(name) {
+      const inp = document.getElementById('preset-name-input');
+      if (inp) inp.value = name;
+      commitSavePreset();
+    }
+
+    function commitSavePreset() {
+      const inp = document.getElementById('preset-name-input');
+      const name = (inp ? inp.value : '').trim();
+      if (!name) { showToast('Enter a preset name'); return; }
+      const vals = {};
+      state.props.forEach(p => { vals[p.id] = { v: p.value, a: p.isAuto }; });
+      const existing = state.presets.find(p => p.cameraId === state.activeCameraId && p.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.values = vals;
+      else state.presets.push({ name, cameraId: state.activeCameraId, values: vals });
+      state.activePresetName = name;
+      state.presetPopoverOpen = false;
+      render();
+      showToast(`Saved preset "${name}"`);
+    }
+
+    function applyPreset(name) {
+      const preset = state.presets.find(p => p.cameraId === state.activeCameraId && p.name === name);
+      if (!preset) return;
+      state.props.forEach(p => {
+        if (preset.values[p.id]) {
+          p.value = preset.values[p.id].v;
+          p.isAuto = preset.values[p.id].a;
+        }
+      });
+      state.activePresetName = name;
+      render();
+      showToast(`Applied "${name}"`);
+    }
+
+    function deletePreset(name) {
+      const idx = state.presets.findIndex(p => p.cameraId === state.activeCameraId && p.name === name);
+      if (idx < 0) return;
+      const [removed] = state.presets.splice(idx, 1);
+      if (state.activePresetName === name) state.activePresetName = null;
+      state.lastDeletedPreset = { preset: removed, index: idx };
+      render();
+      showToast(`Deleted "${name}"`, true);
+    }
+
+    function undoDeletePreset() {
+      if (!state.lastDeletedPreset) return;
+      const { preset, index } = state.lastDeletedPreset;
+      state.presets.splice(Math.min(index, state.presets.length), 0, preset);
+      state.lastDeletedPreset = null;
+      render();
+      showToast(`Restored "${preset.name}"`);
+    }
+
+    function setPropValue(id, rawVal) {
+      const prop = state.props.find(p => p.id === id);
+      if (!prop) return;
+      const val = Math.max(prop.min, Math.min(prop.max, Number(rawVal)));
+      if (prop.isAuto) prop.isAuto = false;
+      prop.value = val;
+      state.activePresetName = null;
+      render();
+    }
+
+    function wheelProp(e, id) {
+      e.preventDefault();
+      const prop = state.props.find(p => p.id === id);
+      if (!prop) return;
+      const step = Math.max(prop.step, Math.round((prop.max - prop.min) / 20));
+      const delta = e.deltaY < 0 ? step : -step;
+      setPropValue(id, prop.value + delta);
+    }
+
+    function togglePropAuto(id) {
+      const prop = state.props.find(p => p.id === id);
+      if (!prop || !prop.supportsAuto) return;
+      prop.isAuto = !prop.isAuto;
+      if (prop.isAuto) prop.value = prop.def;
+      state.activePresetName = null;
+      render();
+    }
+
+    function resetSingleProp(id) {
+      const prop = state.props.find(p => p.id === id);
+      if (!prop) return;
+      prop.value = prop.def;
+      prop.isAuto = prop.supportsAuto;
+      state.activePresetName = null;
+      render();
+      showToast(`${prop.label} reset to default`);
+    }
+
+    function resetAllProps() {
+      state.props = createDefaultProps();
+      state.activePresetName = null;
+      render();
+      showToast('Reset camera to hardware defaults');
+    }
+
+    function adjustScale(delta) {
+      state.scale = Math.max(85, Math.min(160, state.scale + delta));
+      showToast(`UI Size: ${state.scale}% (Display 2)`);
+      render();
+    }
+
+    function setScale(val) {
+      state.scale = Math.max(85, Math.min(160, val));
+      showToast(`UI Size: ${state.scale}% (Display 2)`);
+      render();
+    }
+
+    function toggleCameraVisible(id) {
+      const target = state.cameras.find(c => c.id === id);
+      if (!target) return;
+      if (!target.hidden && state.cameras.filter(c => !c.hidden).length <= 1) {
+        showToast('At least one camera must stay visible');
+        return;
+      }
+      target.hidden = !target.hidden;
+      render();
+    }
+
+    function updateCameraAlias(id, val) {
+      const cam = state.cameras.find(c => c.id === id);
+      if (cam) cam.alias = val.slice(0, 16);
+    }
+
+    function setCardPreset(w, h) {
+      const stage = document.getElementById('desktop-stage');
+      const maxW = stage ? Math.max(380, Math.min(620, stage.clientWidth - 40)) : 620;
+      state.cardWidth = Math.max(340, Math.min(maxW, w));
+      state.cardHeight = h === null ? null : Math.max(250, Math.min(540, h));
+      render();
+    }
+
+    function resetCardHeight() {
+      if (state.cardHeight === null) return;
+      state.cardHeight = null;
+      render();
+      showToast('Height reset to Auto-fit');
+    }
+
+    function resetPositionAndSize() {
+      state.cardWidth = 380;
+      state.cardHeight = null;
+      state.previewWidth = 268;
+      state.trayMenuOpen = false;
+      render();
+      showToast('Position & Size reset (380 px × Auto)');
+    }
+
+    // Interactive 2-Axis Resizing
+    let resizeSession = null;
+
+    function startResize(e, mode) {
+      e.preventDefault();
+      e.stopPropagation();
+      const ctrl = document.getElementById('win-controls');
+      const prev = document.getElementById('preview-drawer');
+      const stage = document.getElementById('desktop-stage');
+      if (!ctrl) return;
+      const cRect = ctrl.getBoundingClientRect();
+      const pRect = prev ? prev.getBoundingClientRect() : { width: state.previewWidth };
+      const maxW = stage ? Math.max(380, Math.min(620, stage.clientWidth - 40)) : 620;
+      resizeSession = {
+        mode,
+        startX: e.clientX,
+        startY: e.clientY,
+        startW: Math.round(cRect.width),
+        startH: Math.round(cRect.height),
+        startPW: Math.round(pRect.width),
+        maxW,
+        pointerId: e.pointerId,
+        target: e.currentTarget
+      };
+      ctrl.classList.add('is-resizing');
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      window.addEventListener('pointermove', onResizeMove);
+      window.addEventListener('pointerup', onResizeEnd);
+      window.addEventListener('pointercancel', onResizeEnd);
+    }
+
+    function onResizeMove(e) {
+      if (!resizeSession) return;
+      const { mode, startX, startY, startW, startH, startPW, maxW } = resizeSession;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (mode === 'preview') {
+        const delta = state.dockSide === 'right' ? -dx : dx;
+        state.previewWidth = Math.round(Math.max(190, Math.min(380, startPW + delta)));
+      } else {
+        if (mode === 'e' || mode === 'se') {
+          state.cardWidth = Math.round(Math.max(340, Math.min(maxW, startW + dx)));
+        } else if (mode === 'w') {
+          state.cardWidth = Math.round(Math.max(340, Math.min(maxW, startW - dx)));
+        }
+        if (mode === 's' || mode === 'se') {
+          state.cardHeight = Math.round(Math.max(250, Math.min(540, startH + dy)));
+        }
+      }
+      applyCardDimensions();
+    }
+
+    function onResizeEnd() {
+      if (!resizeSession) return;
+      const ctrl = document.getElementById('win-controls');
+      if (ctrl) ctrl.classList.remove('is-resizing');
+      try { resizeSession.target.releasePointerCapture(resizeSession.pointerId); } catch (_) {}
+      resizeSession = null;
+      window.removeEventListener('pointermove', onResizeMove);
+      window.removeEventListener('pointerup', onResizeEnd);
+      window.removeEventListener('pointercancel', onResizeEnd);
+      renderPresetHighlights();
+    }
+
+    function applyCardDimensions() {
+      const ctrl = document.getElementById('win-controls');
+      const prev = document.getElementById('preview-drawer');
+      if (!ctrl) return;
+      ctrl.style.width = `${state.cardWidth}px`;
+      ctrl.style.height = state.cardHeight !== null ? `${state.cardHeight}px` : '';
+      if (prev) {
+        prev.style.width = `${state.previewWidth}px`;
+      }
+      updateSizeReadout();
+    }
+
+    function updateSizeReadout() {
+      const ctrl = document.getElementById('win-controls');
+      const el = document.getElementById('size-readout');
+      if (!ctrl || !el) return;
+      const r = ctrl.getBoundingClientRect();
+      const w = Math.round(r.width);
+      const h = Math.round(r.height);
+      el.textContent = state.cardHeight === null
+        ? `Controls: ${w} × Auto (${h} px)`
+        : `Controls: ${w} × ${h} px`;
+    }
+
+    function renderPresetHighlights() {
+      document.querySelectorAll('.size-preset-btn').forEach(btn => {
+        const p = btn.dataset.preset;
+        const active = (p === 'default' && state.cardWidth === 380 && state.cardHeight === null)
+          || (p === 'wide' && state.cardWidth >= 460 && state.cardHeight === null)
+          || (p === 'tall' && state.cardHeight !== null && state.cardHeight >= 410);
+        btn.style.borderColor = active ? 'var(--primary)' : '';
+        btn.style.color = active ? 'var(--primary)' : '';
+      });
+    }
+
+    function updateSimulatedPreviewFilters() {
+      const scene = document.getElementById('sim-camera-scene');
+      const svg = document.getElementById('sim-camera-svg');
+      const tint = document.getElementById('sim-wb-tint');
+      if (!scene || !svg || !tint) return;
+
+      const getP = (id) => state.props.find(p => p.id === id);
+      const focus = getP('Focus');
+      const exp = getP('Exposure');
+      const zoom = getP('Zoom');
+      const bri = getP('Brightness');
+      const con = getP('Contrast');
+      const wb = getP('WhiteBalance');
+      const sat = getP('Saturation');
+      const pan = getP('Pan');
+      const tilt = getP('Tilt');
+
+      const blurPx = focus && !focus.isAuto ? Math.abs(focus.value - 30) / 38 : 0;
+      const expFactor = exp ? 1 + (exp.value - (-6)) * 0.14 : 1;
+      const briFactor = bri ? 0.55 + (bri.value / 128) * 0.45 : 1;
+      const conFactor = con ? 0.6 + (con.value / 128) * 0.4 : 1;
+      const satFactor = sat ? sat.value / 128 : 1;
+      const scaleVal = zoom ? zoom.value / 100 : 1;
+      const mirrorX = state.mirrorPreview ? -1 : 1;
+      const tx = pan ? pan.value * 3 : 0;
+      const ty = tilt ? -tilt.value * 3 : 0;
+
+      scene.style.filter = `blur(${blurPx.toFixed(2)}px) brightness(${(expFactor * briFactor).toFixed(2)}) contrast(${conFactor.toFixed(2)}) saturate(${satFactor.toFixed(2)})`;
+      scene.style.transform = `scaleX(${mirrorX}) scale(${scaleVal.toFixed(2)}) translate(${tx}px, ${ty}px)`;
+      svg.setAttribute('preserveAspectRatio', state.previewFill ? 'xMidYMid slice' : 'xMidYMid meet');
+
+      // White balance warm/cool tint
+      const wbVal = wb ? wb.value : 4600;
+      if (wbVal < 4400) {
+        const amt = Math.min(0.32, (4400 - wbVal) / 4500);
+        tint.style.background = `rgba(255, 166, 66, ${amt.toFixed(2)})`;
+      } else if (wbVal > 4800) {
+        const amt = Math.min(0.28, (wbVal - 4800) / 5500);
+        tint.style.background = `rgba(96, 185, 255, ${amt.toFixed(2)})`;
+      } else {
+        tint.style.background = 'transparent';
+      }
+    }
+
+    function renderHeaderActions() {
+      const activeStyle = (on) => on
+        ? `background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);`
+        : `background:transparent;border:1px solid transparent;color:var(--w-muted);`;
+
+      return `
+        <button onclick="togglePreview()"
+          title="Toggle Side-Docked Live Preview"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(state.previewOpen)}">${SVG.cam}</button>
+        <button onclick="state.pinnedTop=!state.pinnedTop;showToast(state.pinnedTop?'Pinned Always on Top':'Unpinned');render();"
+          title="Always on Top"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(state.pinnedTop)}">${SVG.pin}</button>
+        <button onclick="toggleSettingsView()"
+          title="Settings, Cameras &amp; UI Size"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(state.view === 'settings')}">${SVG.gear}</button>
+        <button onclick="state.previewOpen=false;state.trayMenuOpen=true;showToast('Hidden to System Tray — LED off (Ctrl+Alt+N)');render();"
+          title="Hide to System Tray (stops preview &amp; LED)"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(false)}">${SVG.min}</button>
+      `;
+    }
+
+    function renderPropertyRow(prop) {
+      const isImage = prop.section === 'Image';
+      const accent = isImage ? 'var(--w-success)' : 'var(--w-accent)';
+      const accentBg = isImage ? 'var(--w-success-bg)' : 'var(--w-accent-bg)';
+      const pct = ((prop.value - prop.min) / Math.max(1, prop.max - prop.min)) * 100;
+      const trackBg = `linear-gradient(to right, ${accent} 0%, ${accent} ${pct}%, var(--w-track) ${pct}%, var(--w-track) 100%)`;
+
+      const autoBtn = prop.supportsAuto
+        ? `<button onclick="togglePropAuto('${prop.id}')" title="Toggle automatic ${prop.label}"
+            class="btn-semantic h-[21px] px-1.5 rounded-[5px] text-[10.5px] cursor-pointer shrink-0 ${prop.isAuto ? 'font-semibold' : 'font-medium'}"
+            style="background:${prop.isAuto ? accentBg : 'var(--w-control)'};border:1px solid ${prop.isAuto ? accent : 'var(--w-control-border)'};color:${prop.isAuto ? accent : 'var(--w-muted)'};">Auto</button>`
+        : `<span class="w-[38px] shrink-0"></span>`;
+
+      return `
+        <div class="grid grid-cols-[74px_1fr_42px_38px] items-center gap-1.5 h-[28px]" onwheel="wheelProp(event, '${prop.id}')">
+          <span ondblclick="resetSingleProp('${prop.id}')" title="Double-click to reset ${prop.label} (default: ${prop.def})"
+            class="text-xs font-medium truncate cursor-pointer" style="color:var(--w-text);">${prop.label}</span>
+          <input type="range" min="${prop.min}" max="${prop.max}" step="${prop.step}" value="${prop.value}"
+            oninput="setPropValue('${prop.id}', this.value)"
+            class="fluent-range w-full min-w-0"
+            style="--slider-accent:${accent};background:${trackBg};opacity:${prop.isAuto ? '0.52' : '1'};" />
+          <span class="text-[11px] text-right tabular-nums font-medium" style="color:var(--w-muted);">${formatValue(prop)}</span>
+          ${autoBtn}
+        </div>
+      `;
+    }
+
+    function renderMainView() {
+      const cams = getVisibleCameras();
+      const camChips = cams.map(c => {
+        const active = c.id === state.activeCameraId;
+        return `
+          <button onclick="selectCamera('${c.id}')" title="${c.full}"
+            class="btn-semantic px-2.5 h-[24px] rounded-[6px] text-xs cursor-pointer truncate max-w-[130px] ${active ? 'font-semibold' : 'font-medium'}"
+            style="background:${active ? 'var(--w-accent)' : 'var(--w-control)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-control-border)'};color:${active ? 'var(--w-accent-fg)' : 'var(--w-text)'};">
+            ${c.alias}
+          </button>
+        `;
+      }).join('');
+
+      const camPresets = state.presets.filter(p => p.cameraId === state.activeCameraId);
+      const presetChips = camPresets.length === 0
+        ? `<span class="text-xs" style="color:var(--w-muted);">No presets — tap + Save</span>`
+        : camPresets.map(p => {
+            const active = state.activePresetName === p.name;
+            return `
+              <div class="inline-flex items-center rounded-[6px] overflow-hidden"
+                style="background:${active ? 'var(--w-accent-bg)' : 'var(--w-control)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-control-border)'};">
+                <button onclick="applyPreset('${p.name}')"
+                  class="btn-semantic pl-2 pr-1 h-[22px] text-xs cursor-pointer ${active ? 'font-semibold' : 'font-medium'}"
+                  style="color:${active ? 'var(--w-accent)' : 'var(--w-text)'};">${p.name}</button>
+                <button onclick="deletePreset('${p.name}')" title="Delete preset '${p.name}'"
+                  class="btn-semantic pr-1.5 pl-0.5 h-[22px] text-xs cursor-pointer"
+                  style="color:var(--w-muted);">×</button>
+              </div>
+            `;
+          }).join('');
+
+      // Unified 2-Row Top Card (Camera + Presets)
+      const topCard = `
+        <div class="rounded-[11px] p-2 space-y-1.5" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
+          <div class="flex items-center gap-1.5">
+            <span class="shrink-0" style="color:var(--w-accent);" title="Active Camera">${SVG.cam}</span>
+            <div class="flex flex-wrap items-center gap-1 flex-1 min-w-0">${camChips}</div>
+            <button onclick="showToast('Cameras refreshed')" title="Refresh connected cameras"
+              class="btn-semantic w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-muted);">${SVG.refresh}</button>
+          </div>
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1 flex-1 min-w-0">${presetChips}</div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openPresetOverlay()" title="Save current settings as a 1-tap preset (floating overlay — 0 px shift)"
+                class="btn-semantic px-2 h-[22px] rounded-[6px] text-xs font-semibold cursor-pointer"
+                style="background:var(--w-accent);color:var(--w-accent-fg);">+ Save</button>
+              <button onclick="resetAllProps()" title="Reset all camera controls to hardware defaults"
+                class="btn-semantic w-6 h-[22px] rounded-[6px] flex items-center justify-center cursor-pointer"
+                style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);">${SVG.reset}</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Tab counts (show dot/count for non-default manual tweaks)
+      const countModified = (sec) => state.props.filter(p => (sec === 'All' || p.section === sec) && (!p.isAuto && p.value !== p.def)).length;
+      const tabs = ['Lens', 'Image', 'More', 'All'];
+      const tabBar = `
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-[8px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          ${tabs.map(t => {
+            const active = state.activeTab === t;
+            const mod = t === 'All' ? 0 : countModified(t);
+            const accent = t === 'Image' ? 'var(--w-success)' : 'var(--w-accent)';
+            const accentBg = t === 'Image' ? 'var(--w-success-bg)' : 'var(--w-accent-bg)';
+            return `
+              <button onclick="state.activeTab='${t}';render();"
+                class="btn-semantic py-1 rounded-[6px] text-xs flex items-center justify-center gap-1 cursor-pointer ${active ? 'font-semibold' : 'font-medium'}"
+                style="background:${active ? accentBg : 'transparent'};border:1px solid ${active ? accent : 'transparent'};color:${active ? accent : 'var(--w-muted)'};">
+                <span>${t}</span>
+                ${mod > 0 ? `<span class="w-1.5 h-1.5 rounded-full" style="background:${accent};" title="${mod} manual adjustment(s)"></span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const filtered = state.activeTab === 'All'
+        ? state.props
+        : state.props.filter(p => p.section === state.activeTab);
+
+      let rowsHtml = '';
+      if (state.activeTab === 'All') {
+        ['Lens', 'Image', 'More'].forEach(sec => {
+          const secProps = state.props.filter(p => p.section === sec);
+          const color = sec === 'Image' ? 'var(--w-success)' : 'var(--w-accent)';
+          rowsHtml += `<div class="pt-1 first:pt-0"><div class="text-[10px] font-semibold tracking-wider uppercase mb-0.5" style="color:${color};">${sec === 'Lens' ? 'Focus &amp; Lens' : sec}</div>${secProps.map(renderPropertyRow).join('')}</div>`;
+        });
+      } else {
+        rowsHtml = filtered.map(renderPropertyRow).join('');
+        if (state.activeTab === 'Lens') {
+          rowsHtml += `<div class="pt-2 text-[11px] leading-snug" style="color:var(--w-muted);">Drag any Auto slider to take manual control · Double-click label to reset · Scroll wheel steps value.</div>`;
+        }
+      }
+
+      // Steady 156px body height in Auto-fit mode so switching tabs causes ZERO height jump!
+      const bodyHeightStyle = state.cardHeight === null ? 'height:152px;' : 'flex:1;min-height:110px;';
+
+      const tuningCard = `
+        <div class="rounded-[11px] p-2 space-y-2 flex flex-col" style="background:var(--w-section);border:1px solid var(--w-section-border);${state.cardHeight !== null ? 'flex:1;min-height:0;' : ''}">
+          ${tabBar}
+          <div class="widget-scroll overflow-y-auto space-y-0.5 pr-1" style="${bodyHeightStyle}">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+
+      return `<div class="flex flex-col gap-2 ${state.cardHeight !== null ? 'h-full' : ''}">${topCard}${tuningCard}</div>`;
+    }
+
+    function renderFluentSwitch(label, sublabel, checked, onClickExpr) {
+      return `
+        <button onclick="${onClickExpr}" class="w-full flex items-center justify-between gap-2 py-1.5 px-1 text-left cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-xs font-medium" style="color:var(--w-text);">${label}</div>
+            ${sublabel ? `<div class="text-[11px]" style="color:var(--w-muted);">${sublabel}</div>` : ''}
+          </div>
+          <span class="fluent-switch"
+            style="background:${checked ? 'var(--w-accent)' : 'var(--w-control)'};border:1px solid ${checked ? 'var(--w-accent)' : 'var(--w-card-border)'};">
+            <span class="fluent-switch-knob"
+              style="left:${checked ? '20px' : '2px'};background:${checked ? 'var(--w-accent-fg)' : 'var(--w-muted)'};"></span>
+          </span>
+        </button>
+      `;
+    }
+
+    function renderSettingsView() {
+      const presets = [
+        { v: 100, l: '100% Normal' },
+        { v: 125, l: '125% Touch' },
+        { v: 145, l: '145% Large' }
+      ];
+      const shown = state.cameras.filter(c => !c.hidden).length;
+
+      return `
+        <div class="rounded-[11px] p-2.5 space-y-2.5" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between">
+            <button onclick="state.view='main';render();"
+              class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">← Back</button>
+            <span class="text-xs font-semibold tracking-wide" style="color:var(--w-muted);">SETTINGS</span>
+            <span class="w-12"></span>
+          </div>
+
+          <div class="rounded-[9px] p-2.5 space-y-1.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+              <span class="font-semibold" style="color:var(--w-accent);">CAMERAS &amp; ALIASES</span>
+              <span style="color:var(--w-muted);">${shown}/${state.cameras.length} shown</span>
+            </div>
+            ${state.cameras.map(c => {
+              const vis = !c.hidden;
+              return `
+                <div class="flex items-center gap-2 py-0.5 text-xs">
+                  <span class="text-xs cursor-grab shrink-0" style="color:var(--w-muted);" title="Drag to reorder">⋮⋮</span>
+                  <button onclick="toggleCameraVisible('${c.id}')" title="${vis ? 'Hide camera' : 'Show camera'}"
+                    class="w-[18px] h-[18px] rounded-[5px] flex items-center justify-center shrink-0 cursor-pointer"
+                    style="background:${vis ? 'var(--w-accent)' : 'transparent'};border:1.2px solid ${vis ? 'var(--w-accent)' : 'var(--w-card-border)'};color:var(--w-accent-fg);">
+                    ${vis ? SVG.check : ''}
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <div class="truncate ${vis ? '' : 'line-through'}" title="${c.full}" style="color:${vis ? 'var(--w-text)' : 'var(--w-muted)'};">${c.full}</div>
+                    <div class="text-[10.5px]" style="color:var(--w-muted);">${c.ir ? 'IR sensor · 0 controls' : c.controls + ' controls'}</div>
+                  </div>
+                  <input type="text" maxlength="16" value="${c.alias}"
+                    oninput="updateCameraAlias('${c.id}', this.value)"
+                    title="Short chip alias"
+                    class="w-[78px] px-2 py-1 rounded-[6px] text-xs font-medium text-center shrink-0 outline-none"
+                    style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            ${renderFluentSwitch('Mirror Live Preview', 'Flip preview horizontally like a mirror', state.mirrorPreview, "toggleMirror()")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;showToast(state.startup?'Auto-start enabled':'Auto-start disabled');render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+N to show / hide', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+          </div>
+
+          <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color:var(--w-accent);">UI SIZE (THIS MONITOR)</span>
+              <span style="color:var(--w-muted);">Display 2</span>
+            </div>
+            <div class="grid grid-cols-[46px_1fr_46px] gap-1.5 items-center">
+              <button onclick="adjustScale(-10)" title="Smaller (Ctrl -)"
+                class="btn-semantic h-8 rounded-[7px] text-base font-semibold flex items-center justify-center cursor-pointer"
+                style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">−</button>
+              <button onclick="setScale(100)" title="Tap to reset to 100% (Ctrl 0)"
+                class="btn-semantic h-8 rounded-[7px] text-xs font-semibold tabular-nums flex items-center justify-center cursor-pointer"
+                style="background:transparent;border:1px solid var(--w-section-border);color:var(--w-text);">${state.scale}%</button>
+              <button onclick="adjustScale(10)" title="Larger (Ctrl +)"
+                class="btn-semantic h-8 rounded-[7px] text-base font-semibold flex items-center justify-center cursor-pointer"
+                style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">+</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${presets.map(p => {
+                const active = state.scale === p.v;
+                return `
+                  <button onclick="setScale(${p.v})"
+                    class="btn-semantic py-1.5 rounded-md text-xs cursor-pointer ${active ? 'font-semibold' : ''}"
+                    style="background:${active ? 'var(--w-accent-bg)' : 'var(--w-section)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-section-border)'};color:${active ? 'var(--w-accent)' : 'var(--w-muted)'};">
+                    ${p.l}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color:var(--w-accent);">APPEARANCE</span>
+              <span style="color:var(--w-muted);">Windows 11 Sync</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${['Auto', 'Dark', 'Light'].map(t => {
+                const active = state.themePref === t;
+                return `
+                  <button onclick="state.themePref='${t}';state.widgetTheme='${t === 'Light' ? 'light' : 'dark'}';render();"
+                    class="btn-semantic py-1.5 rounded-md text-xs cursor-pointer ${active ? 'font-semibold' : ''}"
+                    style="background:${active ? 'var(--w-accent-bg)' : 'var(--w-section)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-section-border)'};color:${active ? 'var(--w-accent)' : 'var(--w-muted)'};">
+                    ${t}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+            <button onclick="resetPositionAndSize()"
+              class="btn-semantic py-1.5 rounded-[7px] text-xs cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Reset Size</button>
+            <button onclick="showToast('Opened ms-settings:camera')"
+              class="btn-semantic py-1.5 rounded-[7px] text-xs cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Win Camera</button>
+            <button onclick="showToast('Quit App triggered')"
+              class="btn-semantic py-1.5 rounded-[7px] text-xs font-medium cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-error);">Quit App</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleTrayMenu() {
+      state.trayMenuOpen = !state.trayMenuOpen;
+      render();
+    }
+
+    function renderTray() {
+      const dot = document.getElementById('tray-live-dot');
+      const note = document.getElementById('tray-status-note');
+      const menu = document.getElementById('tray-menu');
+      dot.classList.toggle('hidden', !state.previewOpen);
+      note.textContent = state.previewOpen ? '· Green badge (Live Preview)' : '· Click icon for menu';
+      menu.classList.toggle('hidden', !state.trayMenuOpen);
+      if (!state.trayMenuOpen) return;
+
+      menu.innerHTML = `
+        <button onclick="state.trayMenuOpen=false;render();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] font-semibold cursor-pointer">Show / Hide CamTune</button>
+        <button onclick="togglePreview();state.trayMenuOpen=false;" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] flex items-center justify-between cursor-pointer">
+          <span>Live Preview</span>
+          <span class="font-semibold ${state.previewOpen ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${state.previewOpen ? '✓ Live' : 'Off'}</span>
+        </button>
+        <div class="h-px bg-[var(--border)] my-1"></div>
+        <div class="px-2.5 py-1 text-[var(--muted-foreground)]">Camera ▸ (${getActiveCamera().alias})</div>
+        <div class="px-2.5 py-1 text-[var(--muted-foreground)]">Presets ▸ (${state.presets.filter(p => p.cameraId === state.activeCameraId).length})</div>
+        <button onclick="resetAllProps();state.trayMenuOpen=false;" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer">Reset Camera Defaults</button>
+        <div class="h-px bg-[var(--border)] my-1"></div>
+        <button onclick="resetPositionAndSize()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer">Reset Position &amp; Size</button>
+      `;
+    }
+
+    function renderCallouts() {
+      const list = document.getElementById('callout-list');
+      list.innerHTML = CALLOUTS.map(c => {
+        const active = state.activeCallout === c.id;
+        return `
+          <button onclick="activateCallout('${c.id}')"
+            class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-transparent hover:bg-[var(--content)]'}">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${c.title}</span>
+              <span class="px-1.5 py-0.5 rounded text-xs font-medium shrink-0 bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">${c.tag}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${c.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function activateCallout(id) {
+      state.activeCallout = id;
+      const item = CALLOUTS.find(c => c.id === id);
+      if (item) item.action();
+      renderCallouts();
+    }
+
+    function render() {
+      // Theme buttons
+      const dBtn = document.getElementById('theme-dark');
+      const lBtn = document.getElementById('theme-light');
+      dBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'dark' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      lBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'light' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+
+      // Dock side anchor buttons (demonstrates zero-shift anchoring on either monitor edge!)
+      const dr = document.getElementById('dock-right');
+      const dl = document.getElementById('dock-left');
+      dr.style.borderColor = state.dockSide === 'right' ? 'var(--primary)' : '';
+      dr.style.color = state.dockSide === 'right' ? 'var(--primary)' : '';
+      dl.style.borderColor = state.dockSide === 'left' ? 'var(--primary)' : '';
+      dl.style.color = state.dockSide === 'left' ? 'var(--primary)' : '';
+
+      const arena = document.getElementById('anchor-arena');
+      const shell = document.getElementById('win-shell');
+      arena.style.justifyContent = state.dockSide === 'right' ? 'flex-end' : 'flex-start';
+      shell.style.flexDirection = state.dockSide === 'right' ? 'row' : 'row-reverse';
+      shell.setAttribute('data-widget-theme', state.widgetTheme);
+
+      // Scenario highlights
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const s = btn.dataset.scenario;
+        const match = (s === 'compact' && state.view === 'main' && !state.previewOpen && !state.presetPopoverOpen && state.activeTab === 'Lens')
+          || (s === 'preview' && state.view === 'main' && state.previewOpen && !state.presetPopoverOpen)
+          || (s === 'save-preset' && state.presetPopoverOpen)
+          || (s === 'image-tab' && state.view === 'main' && state.activeTab === 'Image' && !state.presetPopoverOpen)
+          || (s === 'settings' && state.view === 'settings');
+        btn.className = match
+          ? 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] transition cursor-pointer'
+          : 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer';
+      });
+
+      // Preview drawer visibility & outer resize handle side
+      const prevDrawer = document.getElementById('preview-drawer');
+      const prevResize = document.getElementById('preview-resize-handle');
+      prevDrawer.classList.toggle('hidden', !state.previewOpen);
+      prevDrawer.classList.toggle('flex', state.previewOpen);
+      prevResize.className = `resize-handle ${state.dockSide === 'right' ? 'resize-handle-w' : 'resize-handle-e'}`;
+      document.getElementById('preview-cam-name').textContent = getActiveCamera().alias;
+      document.getElementById('preview-crop-btn').textContent = state.previewFill ? 'Fill' : 'Fit';
+      const mirBtn = document.getElementById('preview-mirror-btn');
+      mirBtn.style.borderColor = state.mirrorPreview ? '#60cdff' : 'rgba(255,255,255,0.2)';
+      mirBtn.style.color = state.mirrorPreview ? '#60cdff' : '#eef1f7';
+
+      // Header status dot & LIVE pill
+      const hdrDot = document.getElementById('hdr-dot');
+      const livePill = document.getElementById('hdr-live-pill');
+      hdrDot.style.background = state.previewOpen ? 'var(--w-accent)' : 'var(--w-success)';
+      livePill.classList.toggle('hidden', !state.previewOpen);
+      livePill.classList.toggle('inline-flex', state.previewOpen);
+      document.getElementById('header-actions').innerHTML = renderHeaderActions();
+
+      // Card body (preserve exact height when switching to Settings!)
+      const body = document.getElementById('widget-body');
+      if (state.view === 'settings') {
+        body.style.height = state.cardHeight === null ? `${state.lockedBodyHeight}px` : '';
+        body.innerHTML = renderSettingsView();
+      } else {
+        body.style.height = '';
+        body.innerHTML = renderMainView();
+      }
+
+      // Floating Save Preset Popover
+      document.getElementById('preset-popover-scrim').classList.toggle('hidden', !state.presetPopoverOpen);
+      document.getElementById('preset-popover').classList.toggle('hidden', !state.presetPopoverOpen);
+
+      applyCardDimensions();
+      updateSimulatedPreviewFilters();
+      renderPresetHighlights();
+      renderTray();
+      renderCallouts();
+
+      requestAnimationFrame(() => {
+        updateSizeReadout();
+      });
+    }
+
+    initState();
+    render();
+  </script>
+</body>
+</html>

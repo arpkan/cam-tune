@@ -1,0 +1,20 @@
+# Build outputs & published binaries
+bin/
+obj/
+dist/
+*.exe
+*.dll
+*.pdb
+
+# Personal local settings, test backups & local QA captures
+settings.json
+*.bak*
+docs/qa-test-report*.html
+
+# IDE / OS artifacts
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

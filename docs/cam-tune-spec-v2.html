@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CamTune — Specification v2.0</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1117;
+      --surface: #171a22;
+      --surface-2: #1f232e;
+      --border: #2c3242;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #60cdff;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --code-bg: #232836;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f0f3f8;
+        --border: #d8dee9;
+        --text: #161b26;
+        --muted: #556075;
+        --accent: #0067c0;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+        --code-bg: #e9eef6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .container { max-width: 940px; margin: 0 auto; }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 25px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge strong { color: var(--text); }
+    .badge.accent { border-color: var(--accent); color: var(--accent); }
+    .badge.success { border-color: var(--success); color: var(--success); }
+    a.nav-link {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    a.nav-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #09131c;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .toc a {
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    h3:first-of-type { border-top: none; padding-top: 0; margin-top: 8px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+    }
+    pre {
+      margin: 10px 0 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 14px;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+    .diagram-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .note {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .note strong { color: var(--text); }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    .qa-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    .qa-list li {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+    .qa-id {
+      display: inline-block;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CamTune — Specification v2.0</h1>
+      <div class="badges">
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.0)</span>
+        <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
+        <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
+        <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
+        <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
+        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.0 →</a>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Specification sections">
+      <a href="#sec-1">1. Purpose &amp; Platform</a>
+      <a href="#sec-2">2. Window, Resizing &amp; Header</a>
+      <a href="#sec-3">3. Zero-Shift Main View</a>
+      <a href="#sec-4">4. Settings Subview</a>
+      <a href="#sec-5">5. Tray, Hotkeys &amp; Lifecycle</a>
+      <a href="#sec-6">6. Design System &amp; Theme</a>
+      <a href="#sec-7">7. Architecture &amp; Schema</a>
+      <a href="#sec-8">8. QA Verification</a>
+      <a href="#sec-changelog">9. Change Log</a>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1">
+      <h2>1. Purpose, Design Principles &amp; Target Platform</h2>
+      <p>
+        Windows 11 buries webcam focus, exposure, white balance, zoom, and image controls inside legacy UVC dialogs or
+        vendor bloatware that cannot stay comfortably on screen during live calls. <strong>CamTune</strong> is a
+        lightweight, always-accessible floating desktop widget built as a design-matched sibling to
+        <strong>AudioRoute</strong> to provide:
+      </p>
+      <ol>
+        <li><strong>Live Tuning During Meetings:</strong> Direct DirectShow <code>IAMCameraControl</code> and <code>IAMVideoProcAmp</code> control without locking the camera stream—adjust Focus, Exposure, Zoom, Brightness, Contrast, White Balance, Saturation, Sharpness, and ePTZ while Teams, Zoom, Meet, or OBS is active.</li>
+        <li><strong>Strict Zero-Shift Interaction:</strong> Toggling <strong>Live Preview</strong>, opening the <strong>Save Preset</strong> editor, switching control tabs, or opening <strong>Settings</strong> <em>never</em> shifts the position of any slider, preset chip, or camera button under the user's pointer or finger (<code>DeltaX_controls = 0 px</code>, <code>DeltaY = 0 px</code>).</li>
+        <li><strong>Compact Vertical Footprint (~318 px):</strong> A unified 2-row Camera + Presets bar paired with a steady-height tabbed tuning card (<code>Lens</code> · <code>Image</code> · <code>More</code> · <code>All</code>) keeps the entire widget ultra-compact even at 125%–145% Touch scale, while free 2-axis resizing lets users widen or expand height on demand.</li>
+        <li><strong>Shared Visual &amp; Ergonomic Language with AudioRoute:</strong> Identical Windows 11 Fluent Dark/Light palette, <code>Segoe UI Variable Text</code> typography, per-monitor remembered scaling (<code>85%–160%</code>), physical-pixel multi-monitor persistence, Fluent toggle switches, and free edge/corner resizing.</li>
+      </ol>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Target OS &amp; Architecture</strong></td>
+            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>) &amp; x64 (<code>win-x64</code>), self-contained single-file <code>CamTune.exe</code> with zero third-party NuGet dependencies.</td>
+          </tr>
+          <tr>
+            <td><strong>Framework &amp; UI</strong></td>
+            <td>C# + WPF on <strong>.NET 8</strong> (<code>net8.0-windows</code>, <code>UseWPF</code> + <code>UseWindowsForms</code> for <code>NotifyIcon</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>DPI Awareness</strong></td>
+            <td><code>PerMonitorV2</code> via <code>&lt;ApplicationHighDpiMode&gt;PerMonitorV2&lt;/ApplicationHighDpiMode&gt;</code> plus per-monitor remembered vector scaling (<code>85%–160%</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Camera Control &amp; Preview</strong></td>
+            <td>Dedicated MTA worker thread for DirectShow COM (<code>ICreateDevEnum</code>, <code>IAMCameraControl</code>, <code>IAMVideoProcAmp</code>) with coalesced slider writes; dedicated MTA capture thread for native Media Foundation (<code>IMFMediaSource</code> + <code>IMFSourceReader</code> with <code>MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING</code>) sharing the camera cleanly via Windows Frame Server.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2">
+      <h2>2. Floating Window, Free 2-Axis Resizing &amp; Header</h2>
+
+      <h3>§2.1 Floating Card Geometry &amp; Free 2-Axis Resizing</h3>
+      <ul>
+        <li><strong>Borderless Translucent Card:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code> (using custom WPF edge/corner <code>Thumb</code> grips to avoid DWM chrome artifacts on translucent windows), <code>ShowInTaskbar = false</code>, <code>SizeToContent = WidthAndHeight</code> on the outer <code>Window</code> while explicit logical dimensions are applied to the root control card <code>_controlsCard</code> (<code>CornerRadius = 14</code>, outer drop-shadow margin <code>10 px</code>) inside a <code>LayoutTransform</code>-scaled container so content, preview sidecar, and resized bounds scale uniformly.</li>
+        <li><strong>Default Footprint &amp; Clamped Logical Bounds (before per-monitor <code>LayoutTransform</code>):</strong>
+          <ul>
+            <li><strong>Control Card Width (<code>WidthDip</code>):</strong> Default <code>380 px</code>; freely resizable between <code>MinWidth = 340 px</code> and <code>MaxWidth = Math.Min(760, (workWidthDips - 24) / scaleFactor)</code>. Widening keeps multiple camera/preset chips on a single row and gives sliders finer scrub precision.</li>
+            <li><strong>Card Height (<code>CustomHeightDip</code>):</strong> Default <strong>Auto-Fit</strong> (<code>null</code>, compact <code>~318 px</code> tall with steady 5-row tuning body). Dragging top or bottom edges switches to a <strong>User-Constrained Fixed Height</strong> clamped between <code>MinHeight = 250 px</code> and <code>MaxHeight = (workHeightDips - 24) / scaleFactor</code>: shortening engages the slim scrollbar; dragging taller expands the tuning deck so the <code>All</code> tab displays every camera control simultaneously without scrolling.</li>
+            <li><strong>Side-Docked Preview Width (<code>PreviewWidthDip</code>):</strong> Default <code>280 px</code> (resizable via the outer preview edge between <code>200 px</code> and <code>480 px</code>, matching the control card's exact rendered height).</li>
+          </ul>
+        </li>
+        <li><strong>Edge &amp; Corner WPF <code>Thumb</code> Resize Grips (Mouse + Touch Friendly):</strong>
+          <ul>
+            <li><strong>4 Edges:</strong> Left/Right (<code>7 DIP</code> wide, <code>SizeWE</code>) and Top/Bottom (<code>7 DIP</code> tall, <code>SizeNS</code>), inset <code>12 DIP</code> from corners so header buttons and <code>⋮⋮</code> drag handles are never blocked. Dragging Left or Top shifts window <code>Left</code>/<code>Top</code> by the scaled delta so the opposite edge stays anchored.</li>
+            <li><strong>4 Corners:</strong> <code>12×12 DIP</code> corner <code>Thumb</code>s (<code>SizeNWSE</code> / <code>SizeNESW</code>) for simultaneous width + height resizing.</li>
+            <li><strong>Subtle Visual Cue:</strong> A low-opacity <code>10×10 px</code> two-stroke diagonal grip mark in the bottom-right corner of <code>_controlsCard</code> (tinting to <code>BrushAccent</code> on hover/drag).</li>
+            <li><strong>Instant Size Reset:</strong> Double-clicking the bottom edge or corner grip resets height to <strong>Auto-Fit</strong> (<code>CustomHeightDip = null</code>, toast <em>"Height reset to Auto-fit"</em>). Clicking <em>Reset Position &amp; Size</em> in Settings (§4) or System Tray (§5.1) restores default dock position, width <code>380 px</code>, preview width <code>280 px</code>, and Auto-Fit height.</li>
+          </ul>
+        </li>
+        <li><strong>Title-Bar-Only Dragging:</strong> Both <code>DragMove()</code> and <code>WM_NCHITTEST</code> → <code>HTCAPTION</code> are scoped strictly to <code>_titleDragArea</code> so sliders, tabs, chips, and touch panning are never hijacked as window drags.</li>
+        <li><strong>Keyboard Accessibility:</strong> Subtle keyboard-only focus rings (<code>FocusVisualStyle</code>); <code>Esc</code> dismisses the floating Save Preset popover or closes Settings; window <code>Closing</code> stops Live Preview and hides to tray unless explicitly quitting.</li>
+      </ul>
+
+      <h3>§2.2 Multi-Monitor Positioning, Size Persistence &amp; Per-Monitor Scaling</h3>
+      <ul>
+        <li><strong>Physical Pixel Position &amp; Logical Size Persistence:</strong> Store coordinates of the <em>control card anchor</em> in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) to support secondary and negative-coordinate monitors reliably. Store <code>WidthDip</code>, nullable <code>CustomHeightDip</code>, and <code>PreviewWidthDip</code> in logical DIPs, committed on <code>DragCompleted</code>.</li>
+        <li><strong>Active-Monitor Work-Area Clamping:</strong> On move/resize completion (<code>WM_EXITSIZEMOVE</code> or <code>Thumb.DragCompleted</code>), preview open/close, restore, scale change, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp window coordinates and effective logical dimensions strictly inside the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code>.</li>
+        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Matches AudioRoute exactly. Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root shell. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>MonitorScalePercent</code> inside <code>settings.json</code> and switched automatically when dragged across displays. Controlled via Settings <code>[ − ] % [ + ]</code> stepper, quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>), or keyboard shortcuts (<code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>).</li>
+      </ul>
+
+      <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
+      <ul>
+        <li><strong>Header Layout:</strong> Left drag region holds an <code>8×8</code> live status dot (<code>BrushSuccess</code> ready, <code>BrushAccent</code> live preview active, <code>BrushError</code> no camera), title <code>"CamTune"</code> (<code>13 pt</code> SemiBold, <code>CharacterEllipsis</code>), and—only while Live Preview is streaming—a compact clickable cyan <code>LIVE</code> pill (clicking immediately closes Live Preview and turns off the webcam LED).</li>
+        <li><strong>4 Unmistakable Right-Aligned Header Icon Buttons (<code>30×30 DIP</code>):</strong>
+          <ol>
+            <li><strong>Live Preview Toggle:</strong> Video camera icon (toggles side-docked Live Preview drawer; highlights in <code>BrushAccentBg</code> / <code>BrushAccent</code> when active).</li>
+            <li><strong>Always on Top Toggle:</strong> Pin icon (controls <code>Window.Topmost</code>).</li>
+            <li><strong>Settings Toggle:</strong> Gear icon (opens/closes locked-height Settings subview).</li>
+            <li><strong>Hide to Tray:</strong> Minimize bar icon (stops Live Preview immediately and hides to system tray; <code>Ctrl+Alt+N</code> restores).</li>
+          </ol>
+        </li>
+        <li><strong>Non-Resizing Floating Toast Overlay:</strong> Layered at the bottom of <code>_controlsCard</code> inside its overlay <code>Grid</code>, guaranteeing <code>DeltaH = 0 px</code> and <code>DeltaY = 0 px</code>. Normal toasts auto-hide after <code>2.3 s</code> (<code>IsHitTestVisible = false</code>); interactive Undo toasts (e.g., deleting a preset) remain for <code>4.5 s</code> with <code>IsHitTestVisible = true</code> and a clickable <code>Undo</code> pill.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3">
+      <h2>3. Zero-Shift Main View (Side Preview, Top Deck &amp; Tabbed Controls)</h2>
+
+      <h3 id="sec-3-1">§3.1 Zero-Shift Side-Docked Live Preview Drawer</h3>
+      <div class="note">
+        <strong>Core UX Guarantee:</strong> Opening or closing Live Preview must <strong>never</strong> move the
+        camera chips, preset buttons, or tuning sliders vertically or horizontally on screen
+        (<code>DeltaX_controls = 0 px</code>, <code>DeltaY = 0 px</code>).
+      </div>
+      <ul>
+        <li><strong>Horizontal Sidecar Architecture:</strong> The root visual shell is a 2-slot horizontal container holding <code>_previewDrawer</code> (collapsible sidecar, <code>CornerRadius = 14</code>, separated by an <code>8 px</code> gap or unified hairline divider) beside <code>_controlsCard</code>, sharing the exact same vertical height (<code>~318 px</code> in Auto-Fit mode, or matching <code>CustomHeightDip</code>).</li>
+        <li><strong>Smart Auto-Side Anchor (Zero Control Shift):</strong>
+          <ul>
+            <li>When toggled ON, compute available work-area space on the left (<code>spaceLeft</code>) and right (<code>spaceRight</code>) of <code>_controlsCard</code> inside <code>MONITORINFOEX.rcWork</code>.</li>
+            <li><strong>Right-Half Dock (Default):</strong> If <code>spaceLeft &gt;= scaledPreviewTotalWidth</code> (or <code>spaceLeft &gt;= spaceRight</code>), place <code>_previewDrawer</code> in column 0 (<strong>to the Left</strong> of <code>_controlsCard</code>) and atomically shift <code>Window.Left -= scaledPreviewTotalWidth</code> in the same layout frame (via <code>SetWindowPos</code> or coordinated layout update). Result: <code>_controlsCard</code> remains pinned at its exact screen pixel coordinates!</li>
+            <li><strong>Left-Half Dock:</strong> If the widget sits near the left screen edge (<code>spaceLeft &lt; scaledPreviewTotalWidth &amp;&amp; spaceRight &gt;= scaledPreviewTotalWidth</code>), place <code>_previewDrawer</code> in column 1 (<strong>to the Right</strong> of <code>_controlsCard</code>) with <code>Window.Left</code> unchanged. Again, <code>_controlsCard</code> remains pinned at its exact screen coordinates!</li>
+            <li>When toggled OFF, reverse the exact left offset (if left-docked) and collapse <code>_previewDrawer</code> so <code>_controlsCard</code> never moves by a single pixel.</li>
+          </ul>
+        </li>
+        <li><strong>Preview Surface &amp; Controls:</strong>
+          <ul>
+            <li>High-quality <code>WriteableBitmap</code> (<code>BitmapScalingMode.HighQuality</code>, coalesced latest-frame dispatch at <code>DispatcherPriority.Render</code>) rendered over a pure black matte surface with rounded inner clipping.</li>
+            <li>Top overlay strip: subtle camera alias badge + compact <code>✕</code> close button.</li>
+            <li>Bottom overlay strip: live resolution pill (<code>1280×720</code>), <code>Fit / Fill</code> aspect toggle (<code>Stretch.Uniform</code> vs <code>Stretch.UniformToFill</code>), and <code>Mirror</code> horizontal flip pill (<code>ScaleTransform.ScaleX = -1</code>, synced with Settings).</li>
+            <li><strong>Instant Stream Release:</strong> Collapsing the preview, minimizing to tray, or quitting immediately stops <code>MediaFoundationPreview</code> so Windows turns off the camera hardware LED and releases the capture reader. Switching cameras while preview is open seamlessly restarts the stream on the newly selected camera.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3 id="sec-3-2">§3.2 Unified Top Card (1-Tap Cameras + Presets) &amp; Zero-Shift Save Overlay</h3>
+      <p>
+        Combining camera selection and presets into a single accent-tinted top card (<code>BrushSystemSectionBg</code>,
+        <code>~66 px</code> tall) eliminates redundant headers and saves ~56 px of vertical height:
+      </p>
+      <ul>
+        <li><strong>Row 1 — 1-Tap Camera Alias Chips:</strong> Leading <code>14×14</code> cyan camera icon + <code>WrapPanel</code> of short camera alias buttons (e.g., <code>HelloCam</code>, <code>Surface Front</code>; active camera fills solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text; full Windows <code>FriendlyName</code> in tooltip; IR cameras auto-hidden on first run when standard webcams exist) + right-aligned <code>24×24</code> <code>↻</code> Refresh button.</li>
+        <li><strong>Row 2 — 1-Tap Presets Strip &amp; Quick Actions:</strong> Separated by a <code>1 px</code> <code>BrushSectionBorder</code> hairline divider:
+          <ul>
+            <li>Left: <code>WrapPanel</code> of saved per-camera preset pills (e.g., <code>Day</code>, <code>Night</code>, <code>Meeting</code>; active preset highlights in <code>BrushAccentBg</code> / <code>BrushAccent</code>). Clicking a pill applies all stored values immediately; each pill includes a subtle hover-brightening <code>×</code> delete button. When no presets exist for the active camera, shows a compact muted 1-line hint (<em>"No presets — tap + Save"</em>) with zero extra vertical height.</li>
+            <li>Right: compact <code>+ Save</code> primary accent pill and a <code>24×24</code> <code>↺</code> <em>Reset Camera Defaults</em> icon button (resets all controls on the active camera to hardware defaults with confirmation toast).</li>
+          </ul>
+        </li>
+        <li><strong>Zero-Shift Floating Save Preset Popover:</strong>
+          <ul>
+            <li>Clicking <code>+ Save</code> <strong>never</strong> injects an inline box above the sliders. Instead, it reveals a sleek floating overlay card anchored over the top of <code>_controlsCard</code> inside the card's overlay <code>Grid</code> (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>, backed by a subtle dim click-away scrim over the card body).</li>
+            <li>Contains a rounded Fluent <code>TextBox</code> (<code>CornerRadius = 8</code>, auto-focused, <code>MaxLength = 24</code>, <code>Enter</code> saves, <code>Esc</code> cancels), <code>Save</code> accent pill, <code>✕</code> close button, and 4 quick 1-tap name chips (<code>Day</code>, <code>Night</code>, <code>Close-up</code>, <code>Meeting</code>). Saving an existing name updates it in place.</li>
+          </ul>
+        </li>
+        <li><strong>Preset Delete with 4.5 s Undo Toast:</strong> Clicking <code>×</code> on any preset removes it, saves <code>settings.json</code>, caches the deleted preset + index in <code>_pendingPresetUndo</code>, and displays a non-resizing <code>4.5 s</code> floating toast (<code>"Deleted \"{Name}\""</code> + clickable <code>Undo</code> button).</li>
+      </ul>
+
+      <h3 id="sec-3-3">§3.3 Compact Zero-Jump Tabbed Tuning Card</h3>
+      <p>
+        All camera controls live inside a single unified tuning card (<code>BrushSectionBg</code>) with a compact segmented
+        tab header and a steady content viewport (~<code>156 px</code> = 5 compact rows in Auto-Fit mode, or filling remaining
+        vertical height when resized taller):
+      </p>
+      <ul>
+        <li><strong>4-Tab Segmented Bar (Zero Height Jump on Switch):</strong>
+          <ol>
+            <li><strong><code>Lens</code></strong> (Cyan accent — <code>IAMCameraControl</code> primary controls: <code>Focus</code>, <code>Exposure</code>, <code>Zoom</code>). Displays a subtle micro-hint line at the bottom when ≤ 3 controls are present (<em>"Double-click label to reset · Scroll wheel steps value"</em>) while maintaining the exact <code>156 px</code> body height so switching tabs produces <code>DeltaH = 0 px</code>.</li>
+            <li><strong><code>Image</code></strong> (Green accent — <code>IAMVideoProcAmp</code> basics: <code>Brightness</code>, <code>Contrast</code>, <code>White Balance</code>, <code>Saturation</code>, <code>Sharpness</code>). All 5 controls fit cleanly in the <code>156 px</code> body with zero scrolling.</li>
+            <li><strong><code>More</code></strong> (ePTZ &amp; advanced controls: <code>Pan</code>, <code>Tilt</code>, <code>Backlight Comp</code>, <code>Gain</code>, <code>Gamma</code>, <code>Hue</code>, <code>Iris</code>, <code>Roll</code>). Scrolls smoothly inside the same <code>156 px</code> viewport (hidden automatically if the active camera exposes zero <code>More</code> properties).</li>
+            <li><strong><code>All</code></strong> (Every supported property grouped with crisp mini-labels, scrollable at default height or all visible simultaneously when the user drags the window taller).</li>
+          </ol>
+          Tabs with one or more non-default / Manual overrides display a subtle accent dot or count (e.g., <code>Lens · 2</code>) for immediate glanceability.
+        </li>
+        <li><strong>Ultra-Compact Property Slider Row (<code>28 px</code> tall):</strong>
+          <ul>
+            <li>Grid columns: <code>86 px</code> Label | <code>*</code> Full-Band Touch Slider | <code>44 px</code> Tabular Readout | <code>40 px</code> Optional <code>Auto</code> Pill.</li>
+            <li><strong>Double-Click Label Reset:</strong> Double-clicking any property label resets that single control to its hardware default (tooltip displays the default value).</li>
+            <li><strong>Smart Auto-to-Manual Handoff:</strong> When <code>Auto</code> is enabled, the slider dims subtly to <code>0.55</code> opacity and the <code>Auto</code> pill highlights in the section's accent tint. Scrubbing the slider or scrolling the mouse wheel over it immediately switches to <strong>Manual</strong> (<code>Opacity = 1.0</code>), clears active preset highlight, and sends coalesced async COM updates to <code>CameraEngine</code>. Tapping <code>Auto</code> back on re-enables hardware auto mode and triggers a <code>320 ms</code> debounced hardware readback to sync the actual camera-chosen value.</li>
+            <li><strong>Mouse-Wheel Stepping &amp; Tabular Numerals:</strong> <code>PreviewMouseWheel</code> steps by <code>Math.Max(prop.Step, (prop.Max - prop.Min) / 20)</code> (clamped <code>[Min, Max]</code>) with <code>e.Handled = true</code> so the scroll container does not scroll simultaneously. Value readouts format Kelvin temperatures as <code>{val}K</code> for <code>WhiteBalance</code> (<code>2000–10000</code>) and set <code>FontNumeralAlignment.Tabular</code> to eliminate horizontal jitter.</li>
+            <li><strong>Wide Responsive Layout:</strong> When the user widens the card past <code>560 px</code> on the <code>All</code> tab, the tuning body can optionally switch to a 2-column grid (<code>Lens</code> left | <code>Image</code> right) so every core control is visible without scrolling.</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4">
+      <h2>4. Dedicated Fixed-Height Settings Subview</h2>
+      <p>
+        Consistent with AudioRoute, clicking the header Gear icon hides the Main View in place inside <code>_mainScroll</code>
+        at the exact current card height (locking <code>_mainScroll.Height</code> in Auto-Fit mode so opening/closing Settings
+        never jumps the window height, and releasing the lock on return via <code>← Back</code>, <code>Esc</code>, or hiding to tray).
+      </p>
+      <ul>
+        <li><strong>Top Navigation Bar:</strong> Left <code>← Back</code> button, centered <code>SETTINGS</code> micro-title, matching AudioRoute's subview layout.</li>
+        <li><strong>Cameras &amp; Aliases Card:</strong> Lists every connected DirectShow video device. Each row provides 4 elements:
+          <ol>
+            <li><code>⋮⋮</code> unified mouse &amp; touch drag handle to reorder camera chips (persists to <code>CameraOrder</code> in <code>settings.json</code> and syncs with the System Tray menu).</li>
+            <li>Cyan accent square visibility checkbox (enforces ≥ 1 visible camera when cameras are connected; IR cameras auto-hidden on first run).</li>
+            <li>Full Windows <code>FriendlyName</code> (ellipsized with full tooltip; struck-through when hidden) plus subtle metadata subtitle (e.g., <em>"14 controls"</em> or <em>"IR sensor · 0 controls"</em>).</li>
+            <li>Compact editable <strong>Alias</strong> text box (<code>78 px</code> wide, <code>MaxLength = 16</code>, pre-filled via <code>ThemePalette.GenerateDefaultAlias()</code>). Edits save live to <code>CameraAliases</code> and immediately update camera chips.</li>
+          </ol>
+        </li>
+        <li><strong>General Toggles (Fluent Toggle Switches):</strong> Grouped card with right-aligned <code>38×20</code> pill toggle switches (never stock WPF checkboxes):
+          <ul>
+            <li><em>Restore last camera values</em> — automatically saves each camera's latest slider values and <code>Auto</code> flags to <code>LastCameraValues</code> in <code>settings.json</code> and re-applies them on app startup and Windows sleep/wake.</li>
+            <li><em>Mirror Live Preview</em> — flips live preview horizontally (synced with the Mirror pill on the preview drawer).</li>
+            <li><em>Start with Windows</em> — reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CamTune</code> (shows error toast on write failure).</li>
+            <li><em>Global Hotkey</em> — enables <code>Ctrl+Alt+N</code> (show/hide widget), reporting any registration conflict via toast.</li>
+          </ul>
+        </li>
+        <li><strong>UI Size (This Monitor):</strong> Identical to AudioRoute — displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to <code>100%</code>), and 3 quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) spanning <code>85%–160%</code>.</li>
+        <li><strong>Appearance (Theme Sync):</strong> 3-button segmented selector: <code>Auto</code> (live Windows 11 Light/Dark sync), <code>Dark</code>, and <code>Light</code>.</li>
+        <li><strong>Utility Footer Row:</strong> <em>Reset Position &amp; Size</em> (docks to current monitor and restores <code>380 px × Auto-fit</code>), <em>Win Camera</em> (opens <code>ms-settings:camera</code>), and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5">
+      <h2>5. System Tray, Global Hotkeys &amp; App Lifecycle</h2>
+
+      <h3 id="sec-5-1">§5.1 System Tray Icon, Live-Preview Badge &amp; Context Menu</h3>
+      <ul>
+        <li><strong>Cached Dual-State Icons (Zero GDI Leaks):</strong> Pre-render and cache two 32×32 icons at startup: <code>_iconNormal</code> (dark circle, cyan ring, white lens outline + cyan iris + glint) and <code>_iconPreviewActive</code> (same icon plus a 10×10 <code>#6EE7B7</code> live-green badge dot with 1.5 px <code>#1D212C</code> outline at top-right <code>(21, 1)</code>). Dispose both icons cleanly in <code>Dispose()</code>.</li>
+        <li><strong>Live Sync:</strong> <code>TrayIconManager.SetPreviewActive(bool active)</code> swaps <code>_notifyIcon.Icon</code> and updates tooltip text to <code>"CamTune — Live Preview Active"</code> or <code>"CamTune"</code>.</li>
+        <li><strong>Click &amp; Context Menu:</strong> Left-click toggles show/hide. Right-click rebuilds the menu cleanly (disposing previous <code>ToolStripItem</code>s and reusing a single cached bold <code>Font</code>):
+          <ol>
+            <li><strong>Show / Hide CamTune</strong> (bold)</li>
+            <li><strong>Live Preview</strong> (checkable — brings widget to front and toggles side-docked preview)</li>
+            <li><em>Separator</em></li>
+            <li><strong>Camera ▸</strong> (visible cameras in custom <code>CameraOrder</code>, active checked) &amp; <strong>Presets ▸</strong> (saved presets for active camera, active checked)</li>
+            <li><strong>Reset Camera Defaults</strong></li>
+            <li><em>Separator</em></li>
+            <li><strong>Always on Top</strong>, <strong>Start with Windows</strong>, <strong>Reset Position &amp; Size</strong></li>
+            <li><em>Separator</em></li>
+            <li><strong>Exit</strong></li>
+          </ol>
+        </li>
+      </ul>
+
+      <h3 id="sec-5-2">§5.2 Global Hotkeys, Single Instance, Diagnostics &amp; Shutdown</h3>
+      <ul>
+        <li><strong>Global Hotkey (<code>RegisterHotKey</code>):</strong> <code>Ctrl+Alt+N</code> toggles widget visibility (show/hide). Any keybinding registration conflict is surfaced via non-resizing toast.</li>
+        <li><strong>Single-Instance Guard &amp; Self-Test:</strong> Named mutex <code>Local\CamTune_Net8_SingleInstance_Mutex</code> + <code>EventWaitHandle</code> <code>Local\CamTune_Net8_ShowWindow_Event</code> brings the running instance to front on second launch. Launching with <code>--diagnose</code> runs a headless DirectShow + Media Foundation hardware self-test writing <code>%TEMP%\camtune-diagnose.txt</code>.</li>
+        <li><strong>Clean Lifecycle Disposal:</strong> Both <em>Quit App</em> and <code>Application.Current.SessionEnding</code> set <code>_allowClose = true</code>, stop timers and Live Preview immediately (releasing camera LED), save position/size, unsubscribe <code>SystemEvents</code>, and dispose hotkeys, tray icon, Media Foundation preview, and DirectShow COM filters cleanly.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6">
+      <h2>6. Visual Design System &amp; Theme Engine (AudioRoute Unified Suite)</h2>
+      <p>
+        CamTune shares 100% of its typography, spacing rhythm, hover-overlay pattern, and Dark/Light token values with
+        <strong>AudioRoute</strong> so both widgets sit side-by-side on Windows 11 as a cohesive native suite. When
+        <code>ThemePreference == "Auto"</code>, read <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\AppsUseLightTheme</code>
+        and subscribe to <code>SystemEvents.UserPreferenceChanged</code> to re-theme live without restart.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Resource Key</th>
+            <th>Dark Theme (ARGB)</th>
+            <th>Light Theme (ARGB)</th>
+            <th>Role in CamTune</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>BrushCardBg</code></td>
+            <td><span class="swatch" style="background:#191C24"></span><code>#F5191C24</code></td>
+            <td><span class="swatch" style="background:#F9FAFD"></span><code>#F7F9FAFD</code></td>
+            <td>Outer floating control card &amp; preview drawer frame</td>
+          </tr>
+          <tr>
+            <td><code>BrushCardBorder</code></td>
+            <td><span class="swatch" style="background:#383D4A"></span><code>#38FFFFFF</code></td>
+            <td><span class="swatch" style="background:#D0D6E2"></span><code>#24161B26</code></td>
+            <td>Outer card 1 px border</td>
+          </tr>
+          <tr>
+            <td><code>BrushSectionBg</code></td>
+            <td><span class="swatch" style="background:#232732"></span><code>#14FFFFFF</code></td>
+            <td><span class="swatch" style="background:#EFF2F7"></span><code>#0A161B26</code></td>
+            <td>Tabbed Tuning Card, Settings cards, Save Preset popover</td>
+          </tr>
+          <tr>
+            <td><code>BrushSystemSectionBg</code></td>
+            <td><span class="swatch" style="background:#1E2733"></span><code>#0C60CDFF</code></td>
+            <td><span class="swatch" style="background:#EBF2FA"></span><code>#0D0067C0</code></td>
+            <td>Unified top Camera + Presets card subtle accent wash</td>
+          </tr>
+          <tr>
+            <td><code>BrushSectionBorder</code></td>
+            <td><span class="swatch" style="background:#343A48"></span><code>#1EFFFFFF</code></td>
+            <td><span class="swatch" style="background:#DCE2EC"></span><code>#1A161B26</code></td>
+            <td>Inner card borders &amp; hairline dividers</td>
+          </tr>
+          <tr>
+            <td><code>BrushControlBg</code></td>
+            <td><span class="swatch" style="background:#20242E"></span><code>#FF20242E</code></td>
+            <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code></td>
+            <td>Camera/Preset chips, Auto pills, inputs, header buttons</td>
+          </tr>
+          <tr>
+            <td><code>BrushControlBorder</code></td>
+            <td><span class="swatch" style="background:#2C3242"></span><code>#FF2C3242</code></td>
+            <td><span class="swatch" style="background:#D0D7E4"></span><code>#FFD0D7E4</code></td>
+            <td>Resting borders for chips, tabs &amp; text boxes</td>
+          </tr>
+          <tr>
+            <td><code>BrushTextPrimary</code></td>
+            <td><span class="swatch" style="background:#EEF1F7"></span><code>#FFEEF1F7</code></td>
+            <td><span class="swatch" style="background:#161B26"></span><code>#FF161B26</code></td>
+            <td>Header title, slider labels, camera &amp; preset names</td>
+          </tr>
+          <tr>
+            <td><code>BrushTextSecondary</code></td>
+            <td><span class="swatch" style="background:#9AA3B5"></span><code>#FF9AA3B5</code></td>
+            <td><span class="swatch" style="background:#5A657B"></span><code>#FF5A657B</code></td>
+            <td>Section titles, tabular numeric readouts, inactive tabs, hints</td>
+          </tr>
+          <tr>
+            <td><code>BrushAccent</code></td>
+            <td><span class="swatch" style="background:#60CDFF"></span><code>#FF60CDFF</code></td>
+            <td><span class="swatch" style="background:#0067C0"></span><code>#FF0067C0</code></td>
+            <td>Lens sliders, active camera chip, <code>+ Save</code> CTA, active preview icon</td>
+          </tr>
+          <tr>
+            <td><code>BrushAccentFg</code></td>
+            <td><span class="swatch" style="background:#09131C"></span><code>#FF09131C</code></td>
+            <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code></td>
+            <td>Foreground text/icons on solid <code>BrushAccent</code></td>
+          </tr>
+          <tr>
+            <td><code>BrushAccentBg</code></td>
+            <td><span class="swatch" style="background:#243F52"></span><code>#2A60CDFF</code></td>
+            <td><span class="swatch" style="background:#E0EDF8"></span><code>#1C0067C0</code></td>
+            <td>Active preset pill, active Lens <code>Auto</code> pill, active header toggles</td>
+          </tr>
+          <tr>
+            <td><code>BrushSuccess</code></td>
+            <td><span class="swatch" style="background:#6EE7B7"></span><code>#FF6EE7B7</code></td>
+            <td><span class="swatch" style="background:#0F7B4C"></span><code>#FF0F7B4C</code></td>
+            <td>Image sliders, Ready status dot, active Image <code>Auto</code> pill</td>
+          </tr>
+          <tr>
+            <td><code>BrushSuccessBg</code></td>
+            <td><span class="swatch" style="background:#203B36"></span><code>#246EE7B7</code></td>
+            <td><span class="swatch" style="background:#E4F3EC"></span><code>#1C0F7B4C</code></td>
+            <td>Active Image <code>Auto</code> pill subtle fill</td>
+          </tr>
+          <tr>
+            <td><code>BrushError</code> / <code>BrushErrorBg</code></td>
+            <td><span class="swatch" style="background:#F87171"></span><code>#FFF87171</code> / <code>#2DEF4444</code></td>
+            <td><span class="swatch" style="background:#C42B1C"></span><code>#FFC42B1C</code> / <code>#1CC42B1C</code></td>
+            <td>No-camera status dot, Quit App text, error alerts</td>
+          </tr>
+          <tr>
+            <td><code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code></td>
+            <td><code>#1CFFFFFF</code> / <code>#2BFFFFFF</code></td>
+            <td><code>#0D000000</code> / <code>#1A000000</code></td>
+            <td>Non-hit-testable semantic button hover &amp; press overlays</td>
+          </tr>
+          <tr>
+            <td><code>BrushToastBg</code></td>
+            <td><span class="swatch" style="background:#162A38"></span><code>#F5162A38</code></td>
+            <td><span class="swatch" style="background:#182230"></span><code>#F5182230</code></td>
+            <td>High-contrast floating toast pill (light text)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>§6.2 WPF ControlTemplate Standards</h3>
+      <ul>
+        <li><strong>Semantic Button Hover Overlay:</strong> Every styled button layers a non-hit-testable <code>Border x:Name="ov"</code> over its bound <code>Background</code>, swapping only the overlay brush on <code>IsMouseOver</code> / <code>IsPressed</code> so active semantic hues never wash out.</li>
+        <li><strong>Full-Band Touch &amp; Mouse Sliders:</strong> <code>26–28 px</code> invisible hit-zone wrapping a <code>3.5–4 px</code> rounded track and a <code>14 px</code> circular thumb with hover scale feedback; captures touch/mouse directly for instant jump-and-scrub anywhere along the bar.</li>
+        <li><strong>Fluent Pill Toggle Switches vs Checkboxes:</strong> General Settings options use <code>38×20</code> pill toggle switches; Camera Visibility rows use <code>18×18</code> rounded-5 cyan checkboxes paired with compact alias inputs.</li>
+        <li><strong>Slim ScrollBar:</strong> <code>6–8 px</code> transparent-track rounded thumb brightening to <code>BrushScrollThumbHover</code> on hover/drag.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-7">
+      <h2>7. Technical Architecture, Modules &amp; Persistence Schema</h2>
+
+      <h3>§7.1 Component &amp; Dual-Thread DirectShow / Media Foundation Flow</h3>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CamTune Architecture Flow Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60cdff" />
+            </marker>
+          </defs>
+          <rect x="12" y="24" width="188" height="68" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="106" y="51" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Floating Widget UI (STA)</text>
+          <text x="106" y="70" text-anchor="middle" fill="var(--muted)" font-size="11.5">Sidecar Preview + Tabbed Deck</text>
+
+          <rect x="12" y="138" width="188" height="66" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="106" y="164" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">Tray, Hotkeys &amp; Settings</text>
+          <text x="106" y="183" text-anchor="middle" fill="var(--muted)" font-size="11.5">Portable settings.json</text>
+
+          <rect x="256" y="24" width="196" height="68" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="354" y="51" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">CameraEngine (MTA)</text>
+          <text x="354" y="70" text-anchor="middle" fill="var(--muted)" font-size="11.5">Coalesced Async COM Queue</text>
+
+          <rect x="256" y="138" width="196" height="66" rx="10" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" />
+          <text x="354" y="164" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">MediaFoundationPreview</text>
+          <text x="354" y="183" text-anchor="middle" fill="var(--muted)" font-size="11.5">MTA Capture + Coalesced Frame</text>
+
+          <rect x="506" y="16" width="260" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="636" y="39" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAMCameraControl</text>
+          <text x="636" y="56" text-anchor="middle" fill="var(--muted)" font-size="11.5">Focus, Exposure, Zoom, Pan, Tilt</text>
+
+          <rect x="506" y="88" width="260" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="636" y="111" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAMVideoProcAmp</text>
+          <text x="636" y="128" text-anchor="middle" fill="var(--muted)" font-size="11.5">Brightness, Contrast, WB, Saturation</text>
+
+          <rect x="506" y="160" width="260" height="54" rx="10" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" />
+          <text x="636" y="183" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">Windows Frame Server (MF)</text>
+          <text x="636" y="200" text-anchor="middle" fill="var(--muted)" font-size="11.5">Shared Live Preview (Teams/Zoom OK)</text>
+
+          <path d="M 200 58 L 254 58" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 200 76 L 254 156" fill="none" stroke="#6ee7b7" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 106 138 L 106 94" fill="none" stroke="#60cdff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <path d="M 452 48 L 504 43" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 452 72 L 504 112" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 452 174 L 504 185" fill="none" stroke="#6ee7b7" stroke-width="1.6" marker-end="url(#arrow)" />
+        </svg>
+      </div>
+
+      <h3>§7.2 Source Module Map</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Source File</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, and <code>--diagnose</code> hardware self-test.</td></tr>
+          <tr><td><code>src/Models.cs</code></td><td>Enums &amp; DTOs: <code>CameraPropertyId</code>, <code>PropertySection</code>, <code>CameraPropertyState</code>, <code>CameraDeviceInfo</code>, <code>CameraSnapshot</code>, <code>CameraPreset</code>, <code>WidgetSettings</code>.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in <code>settings.json</code> next to <code>CamTune.exe</code> (with fallback to <code>%APPDATA%\CamTune\settings.json</code> if read-only, backward-compatible migration of legacy <code>UiScalePercent</code> into <code>MonitorScalePercent</code>) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/ThemePalette.cs</code></td><td>AudioRoute-unified Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> reader, dynamic resource binder, and <code>GenerateDefaultAlias()</code> camera name shortener.</td></tr>
+          <tr><td><code>src/DirectShowInterop.cs</code></td><td>Zero-dependency COM interface definitions (<code>ICreateDevEnum</code>, <code>IPropertyBag</code>, <code>IAMCameraControl</code>, <code>IAMVideoProcAmp</code>).</td></tr>
+          <tr><td><code>src/CameraEngine.cs</code></td><td>Dedicated MTA DirectShow worker thread with cached active filter, coalesced async slider property writes, single/full default reset, and preset application.</td></tr>
+          <tr><td><code>src/MediaFoundationPreview.cs</code></td><td>Zero-dependency Media Foundation <code>IMFSourceReader</code> preview grabber converting NV12/YUY2/MJPG to BGRA32 natively on ARM64 &amp; x64 with instant stream teardown.</td></tr>
+          <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+N</code> (show/hide).</td></tr>
+          <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + green Live Preview badge) and dynamically rebuilt context menu for cameras, presets, preview, and reset.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td>Zero-shift side-docked preview drawer, unified Camera+Presets top card, floating Save Preset overlay, steady-height tabbed tuning deck, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor pixel clamping &amp; per-monitor scaling, Settings subview, and Undo toast state machine.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>§7.3 Settings JSON Schema (<code>settings.json</code> next to <code>CamTune.exe</code>)</h3>
+<pre>{
+  "Left": 1480.0,
+  "Top": 420.0,
+  "LeftPx": 2220,
+  "TopPx": 630,
+  "HasPixelPosition": true,
+  "HasPosition": true,
+  "WidthDip": 380.0,
+  "CustomHeightDip": null,
+  "PreviewWidthDip": 280.0,
+  "AlwaysOnTop": true,
+  "HotkeysEnabled": true,
+  "ThemePreference": "Auto",
+  "MirrorPreview": true,
+  "PreviewFillCrop": false,
+  "ActiveTab": "Lens",
+  "SelectedCameraPath": "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global",
+  "CameraOrder": [
+    "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global"
+  ],
+  "HiddenCameraPaths": [
+    "\\\\?\\usb#vid_045e&amp;pid_ir#...\\global"
+  ],
+  "CameraAliases": {
+    "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global": "HelloCam"
+  },
+  "MonitorScalePercent": {
+    "\\\\.\\DISPLAY1": 100,
+    "\\\\.\\DISPLAY2": 125
+  },
+  "Presets": [
+    {
+      "Name": "Meeting",
+      "CameraKey": "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global",
+      "Values": {
+        "Focus": { "Value": 35, "IsAuto": false },
+        "Exposure": { "Value": -5, "IsAuto": false },
+        "WhiteBalance": { "Value": 4800, "IsAuto": false },
+        "Brightness": { "Value": 132, "IsAuto": false }
+      }
+    }
+  ]
+}</pre>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec-8">
+      <h2>8. QA Verification Checklist</h2>
+      <ul class="qa-list">
+        <li><span class="qa-id">QA-01</span><strong>Native ARM64 &amp; x64 Single-File Builds:</strong> Published executables run natively (<code>PE Machine 0xAA64</code> on ARM64) with zero third-party dependencies; second launch focuses the running instance; <code>--diagnose</code> completes cleanly.</li>
+        <li><span class="qa-id">QA-02</span><strong>Zero-Shift Side-Docked Live Preview:</strong> Toggling Live Preview ON or OFF from header or tray opens/closes the sidecar preview panel outward (left when right-docked, right when left-docked) while keeping <code>_controlsCard</code> coordinates strictly unchanged (<code>DeltaX_controls = 0 px</code>, <code>DeltaY = 0 px</code>).</li>
+        <li><span class="qa-id">QA-03</span><strong>Meeting Coexistence &amp; Instant LED Release:</strong> Sliders adjust Focus, Exposure, Zoom, and Image controls smoothly while Teams/Zoom is streaming; closing preview or hiding to tray immediately stops <code>MediaFoundationPreview</code> and turns off the webcam LED.</li>
+        <li><span class="qa-id">QA-04</span><strong>Zero-Shift Floating Save Preset &amp; Undo Delete:</strong> Clicking <code>+ Save</code> opens the floating overlay popover with <code>DeltaH = 0 px</code> and <code>DeltaY = 0 px</code>; quick chips and custom names save per camera; deleting a preset shows a non-resizing <code>4.5 s</code> Undo toast restoring exact preset &amp; order.</li>
+        <li><span class="qa-id">QA-05</span><strong>Compact Vertical Footprint &amp; Zero-Jump Tabs:</strong> Default Auto-Fit height stays compact (~318 px); switching between <code>Lens</code>, <code>Image</code>, <code>More</code>, and <code>All</code> maintains exact card height (<code>DeltaH = 0 px</code>) and displays manual-override indicators per tab.</li>
+        <li><span class="qa-id">QA-06</span><strong>Smart Auto-to-Manual Sliders &amp; Ergonomics:</strong> Dragging or mouse-wheeling an <code>Auto</code> slider switches smoothly to Manual; toggling <code>Auto</code> back on reads back hardware values after 320 ms; double-clicking any label resets that single control; readouts use tabular numerals and <code>K</code> suffix for White Balance.</li>
+        <li><span class="qa-id">QA-07</span><strong>Free 2-Axis Resizing &amp; Persistence:</strong> Dragging edges/corners resizes width (<code>340–760 px</code>), height (<code>250+ px</code>), and preview sidecar width (<code>200–480 px</code>) cleanly via mouse or touch; double-clicking bottom/corner restores Auto-Fit height; <em>Reset Position &amp; Size</em> restores defaults; dimensions persist and clamp inside <code>rcWork</code> across displays.</li>
+        <li><span class="qa-id">QA-08</span><strong>AudioRoute Visual &amp; Scale Consistency:</strong> Matches AudioRoute fonts, Dark/Light/Auto live theme tokens, per-monitor remembered scaling (<code>85%–160%</code>) with <code>[ − ] % [ + ]</code> stepper + presets + <code>Ctrl +/-/0</code>, physical pixel multi-monitor persistence, Fluent toggle switches, and locked-height Settings subview.</li>
+        <li><span class="qa-id">QA-09</span><strong>Tray Badge, Hotkey &amp; Clean Shutdown:</strong> Tray icon switches to cached green-badge icon while Live Preview is active (zero GDI leaks); <code>Ctrl+Alt+N</code> toggles show/hide globally with conflict reporting; Quit and Windows logoff/shutdown dispose all COM, Media Foundation, hotkey, and tray resources cleanly.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 9: DOCUMENT CHANGE LOG -->
+    <section id="sec-changelog">
+      <h2>9. Document Change Log</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:110px;">Revision</th>
+            <th style="width:120px;">Date</th>
+            <th>Summary of Changes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>v2.0</code></td>
+            <td>2026-12-15</td>
+            <td>
+              Published complete standalone v2 specification aligning <strong>CamTune</strong> with the
+              <strong>AudioRoute</strong> design system: introduced <strong>zero-shift side-docked Live Preview</strong>
+              (smart auto-left/right expansion keeping controls motionless, §3.1), <strong>zero-shift floating Save Preset
+              popover</strong> + <code>4.5 s</code> Undo delete toast (§3.2), unified 2-row Camera + Presets top card,
+              ultra-compact <strong>zero-jump tabbed tuning card</strong> (<code>Lens</code> / <code>Image</code> /
+              <code>More</code> / <code>All</code>, ~318 px total height, §3.3), free 2-axis WPF <code>Thumb</code>
+              resizing (§2.1), per-monitor remembered UI scaling (<code>85%–160%</code>) with <code>[ − ] % [ + ]</code>
+              stepper + presets and physical pixel multi-monitor clamping (§2.2), Fluent pill toggle switches &amp;
+              reorderable Camera aliases in locked-height Settings (§4), and global show/hide hotkey (<code>Ctrl+Alt+N</code>, §5.2).
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
