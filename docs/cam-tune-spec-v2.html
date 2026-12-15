@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.0</title>
+  <title>CamTune — Specification v2.1</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.0</h1>
+      <h1>CamTune — Specification v2.1</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.0)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.1)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
-        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.0 →</a>
+        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.1 →</a>
       </div>
     </header>
 
@@ -451,9 +451,10 @@
     <section id="sec-5">
       <h2>5. System Tray, Global Hotkeys &amp; App Lifecycle</h2>
 
-      <h3 id="sec-5-1">§5.1 System Tray Icon, Live-Preview Badge &amp; Context Menu</h3>
+      <h3 id="sec-5-1">§5.1 App Icon, System Tray Icon, Live-Preview Badge &amp; Context Menu</h3>
       <ul>
-        <li><strong>Cached Dual-State Icons (Zero GDI Leaks):</strong> Pre-render and cache two 32×32 icons at startup: <code>_iconNormal</code> (dark circle, cyan ring, white lens outline + cyan iris + glint) and <code>_iconPreviewActive</code> (same icon plus a 10×10 <code>#6EE7B7</code> live-green badge dot with 1.5 px <code>#1D212C</code> outline at top-right <code>(21, 1)</code>). Dispose both icons cleanly in <code>Dispose()</code>.</li>
+        <li><strong>Fluent Layered Glass App Icon (<code>assets/camtune.ico</code>):</strong> Multi-resolution Windows 11 PNG-in-ICO (<code>16, 24, 32, 48, 64, 128, 256 px</code>) styled as a translucent frosted glass camera body with a layered emerald-cyan jewel lens over a glowing teal-to-sky backplate (master vector in <code>assets/camtune.svg</code>, <code>256 px</code> raster in <code>assets/camtune.png</code>). Embedded as <code>&lt;ApplicationIcon&gt;assets\camtune.ico&lt;/ApplicationIcon&gt;</code> in <code>CamTune.csproj</code> and as an embedded resource for crisp desktop, Start Menu, taskbar, and Alt+Tab presentation.</li>
+        <li><strong>Cached Dual-State Tray Icons (Zero GDI Leaks):</strong> Load and cache two embedded multi-size icons at startup—<code>_iconNormal</code> (<code>assets/camtune.ico</code>) and <code>_iconPreviewActive</code> (<code>assets/camtune-live.ico</code>, adding a crisp top-right <code>#6EE7B7</code> Live Preview badge dot with dark outline)—disposing both cleanly in <code>Dispose()</code>.</li>
         <li><strong>Live Sync:</strong> <code>TrayIconManager.SetPreviewActive(bool active)</code> swaps <code>_notifyIcon.Icon</code> and updates tooltip text to <code>"CamTune — Live Preview Active"</code> or <code>"CamTune"</code>.</li>
         <li><strong>Click &amp; Context Menu:</strong> Left-click toggles show/hide. Right-click rebuilds the menu cleanly (disposing previous <code>ToolStripItem</code>s and reusing a single cached bold <code>Font</code>):
           <ol>
@@ -757,6 +758,16 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.1</code></td>
+            <td>2026-12-15</td>
+            <td>
+              Added the finalized <strong>Fluent Layered Glass</strong> Windows 11 app &amp; system tray icon suite
+              (<code>assets/camtune.ico</code>, <code>assets/camtune-live.ico</code>, <code>assets/camtune.svg</code>,
+              and <code>assets/camtune.png</code> across <code>16–256 px</code>) matching sibling app <strong>AudioRoute</strong>,
+              specifying <code>&lt;ApplicationIcon&gt;</code> and embedded dual-state tray icon caching in §5.1.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.0</code></td>
             <td>2026-12-15</td>

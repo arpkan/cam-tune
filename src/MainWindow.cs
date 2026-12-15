@@ -514,14 +514,20 @@ namespace CamTune
             };
 
             _previewMirrorTransform = new ScaleTransform(_settings.MirrorPreview ? -1 : 1, 1);
-            _previewImage = new Image
+            var previewImageHost = new Grid
             {
-                Stretch = _settings.PreviewFillCrop ? Stretch.UniformToFill : Stretch.Uniform,
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = _previewMirrorTransform
             };
+            _previewImage = new Image
+            {
+                Stretch = _settings.PreviewFillCrop ? Stretch.UniformToFill : Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
             RenderOptions.SetBitmapScalingMode(_previewImage, BitmapScalingMode.HighQuality);
-            innerClipGrid.Children.Add(_previewImage);
+            previewImageHost.Children.Add(_previewImage);
+            innerClipGrid.Children.Add(previewImageHost);
 
             _previewStatusText = new TextBlock
             {

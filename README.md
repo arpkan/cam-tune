@@ -1,19 +1,99 @@
+<div align="center">
+
 # CamTune
 
-**A lightweight, native Windows 11 floating widget for live webcam control — focus, exposure, white balance, image adjustments, 1-tap presets, and a zero-shift side-docked live preview.**
+**A lightweight, native Windows 11 floating widget for live webcam control — focus, exposure, white balance, image adjustments, 1-tap presets, automatic restore, and a zero-shift side-docked live preview.**
 
-Built as a design-matched sibling app to **AudioRoute** with **C# + WPF on .NET 8** using direct **Windows DirectShow & Media Foundation COM interop** — zero third-party NuGet dependencies, compiled natively for both **ARM64** and **x64**.
+Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arpkan/audio-route) with **C# + WPF on .NET 8** using direct **Windows DirectShow & Media Foundation COM interop** — zero third-party NuGet dependencies, compiled natively for both **ARM64** and **x64**.
 
-## Highlights (v2.0)
+[![Build & Release](https://github.com/arpkan/cam-tune/actions/workflows/build-and-release.yml/badge.svg)](https://github.com/arpkan/cam-tune/actions/workflows/build-and-release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/arpkan/cam-tune?label=release&color=0078d4)](https://github.com/arpkan/cam-tune/releases)
+![Platform](https://img.shields.io/badge/Windows%2011-ARM64%20%7C%20x64-0078d4)
+![Stack](https://img.shields.io/badge/.NET%208-C%23%20%2F%20WPF-512bd4)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-- **Works Live During Meetings:** Uses DirectShow `IAMCameraControl` and `IAMVideoProcAmp` directly without locking the video stream, so you can adjust **Focus**, **Exposure**, **Zoom**, **Brightness**, **Contrast**, **White Balance**, **Saturation**, **Sharpness**, and ePTZ while Teams, Zoom, Meet, or OBS is active.
-- **Zero-Shift Side-Docked Live Preview:** Toggling preview opens a sidecar drawer outward (left when right-docked, right when left-docked) matching the exact card height without shifting any slider or button (`DeltaX_controls = 0 px`, `DeltaY = 0 px`). Includes `Fit / Fill` crop toggle, horizontal `Mirror` toggle, outer-edge resize grip (`200–480 px`), and instant webcam LED release when collapsed or hidden to tray.
-- **Compact Zero-Jump Tabbed Controls (~318 px):** Unified 2-row Camera + Presets top bar paired with steady-height `Lens` · `Image` · `More` · `All` tabs, manual-override indicator dots, smart Auto-to-Manual sliders, mouse-wheel stepping, tabular readouts (`K` suffix for White Balance), and double-click label reset.
-- **Zero-Shift Floating Save Preset, Auto-Restore & Undo Delete:** `+ Save` opens a floating overlay popover with 1-tap quick names (`Day`, `Night`, `Close-up`, `Meeting`); deleting any preset shows a non-resizing `4.5 s` Undo toast. Last camera slider values are automatically remembered per camera and re-applied on app startup and Windows sleep/wake (configurable in Settings).
-- **AudioRoute Visual & Ergonomic Parity:** Live Windows 11 Dark/Light/Auto theme sync, free 2-axis edge/corner resizing (`340–760 px` wide, Auto-fit or custom height), per-monitor remembered vector scaling (`85%–160%`, `Ctrl +` / `Ctrl -` / `Ctrl 0`), physical-pixel multi-monitor persistence, drag-to-reorder camera aliases, Fluent pill toggle switches, system tray dual-state live badge, global hotkey (`Ctrl+Alt+N` show/hide), and portable `settings.json`.
+</div>
 
-## Build from Source
+---
 
+## Preview
+
+<p align="center">
+  <img src="assets/camtune-preview.png" alt="CamTune Zero-Shift Side-Docked Live Preview" width="660" />
+  <br />
+  <sub><strong>Zero-Shift Side-Docked Live Preview</strong> — Opens outward to the Left or Right at the exact card height without moving any slider, with Fit/Fill crop, Mirror flip, and instant webcam LED teardown</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="assets/camtune-dark.png" alt="CamTune Dark Mode — Lens Tab" width="275" />
+      <br />
+      <sub><strong>Dark Mode (Lens)</strong> — 1-tap camera &amp; preset bar, manual-override dots &amp; smart Auto-to-Manual sliders</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/camtune-light.png" alt="CamTune Light Mode — Image Tab" width="275" />
+      <br />
+      <sub><strong>Light Mode (Image)</strong> — Live Windows 11 theme sync, green Image controls &amp; Kelvin tabular readouts</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="assets/camtune-settings.png" alt="CamTune Settings & Aliases" width="275" />
+      <br />
+      <sub><strong>Settings</strong> — Drag-to-reorder cameras, IR auto-hide, Fluent switches &amp; per-monitor UI scaling</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## What It Solves
+
+- **Live Tuning During Active Meetings:** Windows 11 buries webcam controls inside legacy UVC dialogs or heavy vendor suites. CamTune talks directly to `IAMCameraControl` and `IAMVideoProcAmp` without locking the video stream, so you can tune **Focus**, **Exposure**, **Zoom**, **Brightness**, **Contrast**, **White Balance**, **Saturation**, **Sharpness**, and ePTZ while **Microsoft Teams**, **Zoom**, **Google Meet**, or **OBS** is streaming.
+- **Strict Zero-Shift Interaction & Compact Footprint:** Toggling **Live Preview**, opening the floating **Save Preset** popover, switching `Lens` / `Image` / `More` / `All` tabs, or opening **Settings** never shifts controls under your pointer (`ΔX = 0 px`, `ΔY = 0 px`).
+- **Remembers Your Camera Tuning Across Reboots & Wake:** USB webcams commonly reset to factory defaults after a reboot or sleep/wake. CamTune automatically persists your latest per-camera slider values & `Auto` flags (plus 1-tap presets with `4.5 s` Undo delete) and re-applies them cleanly on startup and wake.
+
+---
+
+## Engineering Highlights
+
+| Area | Implementation |
+| --- | --- |
+| **DirectShow & Media Foundation COM** | Custom zero-dependency COM bindings for `ICreateDevEnum`, `IAMCameraControl`, `IAMVideoProcAmp`, and Media Foundation `IMFSourceReader` (`MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING`)—**zero external NuGet packages**. |
+| **Dual-MTA Thread Isolation** | Runs DirectShow camera writes (with coalesced latest-value queuing) and Media Foundation frame capture (NV12/YUY2/MJPG → BGRA32 via Windows Frame Server) on dedicated MTA threads so WPF slider scrubbing stays silky smooth. |
+| **Zero-Shift Sidecar Preview Engine** | Dynamically detects available work area on the active display (`MONITORINFOEX.rcWork`), docks the preview drawer outward to Left or Right at bound card height, and atomically offsets `SetWindowPos` so controls remain pixel-pinned. |
+| **Native ARM64 & x64 Single-File Builds** | Cross-compiles self-contained standalone executables for both `win-arm64` (`PE 0xAA64`, zero Prism emulation) and `win-x64` (`PE 0x8664`) via `build.ps1` and GitHub Actions CI/CD with SHA-256 checksums. |
+| **Windows 11 & AudioRoute Suite Parity** | Shared Fluent Dark/Light live theme sync (`AppsUseLightTheme`), free 2-axis edge/corner `Thumb` resizing (`340–760 px`), per-monitor remembered scaling (`85%–160%`), physical-pixel multi-monitor persistence, cached dual-state tray icon, global hotkey (`Ctrl+Alt+N`), single-instance guard, and `--diagnose` hardware self-test. |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["MainWindow (WPF STA)<br/>Sidecar Preview · Tabbed Deck · Live Theme"]
+    Cam["CameraEngine (MTA Thread)<br/>Coalesced IAMCameraControl & IAMVideoProcAmp"]
+    MF["MediaFoundationPreview (MTA Thread)<br/>IMFSourceReader · Windows Frame Server"]
+    Sys["System Integration<br/>TrayIcon · Global Hotkey · Wake Restore"]
+    Store["SettingsManager<br/>Portable settings.json · Presets · Last Values"]
+
+    UI <-->|Async Coalesced Writes / Snapshots| Cam
+    UI <-->|Latest-Frame BGRA32 Render| MF
+    UI <--> Sys
+    UI <--> Store
+```
+
+---
+
+## Quick Start
+
+### Option 1: Download Prebuilt Executable (Zero Install)
+Grab the latest standalone binary from [**GitHub Releases**](https://github.com/arpkan/cam-tune/releases):
+- **`CamTune-win-arm64.exe`** — Native Windows 11 ARM64 (Snapdragon / Copilot+ PCs)
+- **`CamTune-win-x64.exe`** — Native Windows 11 / 10 x64 (Intel / AMD)
+
+Place `CamTune.exe` in any writable folder and run it. Settings, aliases, presets, and last camera values are saved automatically beside the executable in `settings.json`.
+
+### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
 
 ```powershell
@@ -24,3 +104,40 @@ Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windo
 .\build.ps1 -Arch arm64
 .\build.ps1 -Arch x64
 ```
+
+> **Quick Controls:** Press **`Ctrl+Alt+N`** anywhere to show/hide CamTune, **`Ctrl +` / `Ctrl -` / `Ctrl 0`** to scale per monitor, **scroll wheel** over any slider to step values, **double-click** any property label to reset that single control, or run `CamTune.exe --diagnose` for a DirectShow + Media Foundation hardware self-test.
+
+---
+
+## Project Structure & Documentation
+
+```text
+cam-tune/
+├── CamTune.csproj                          # .NET 8 WPF multi-RID project (win-arm64; win-x64)
+├── build.ps1                               # Native ARM64 / x64 single-file build script
+├── .github/workflows/build-and-release.yml # Automated CI build & GitHub Release + SHA-256 sums
+├── assets/                                 # App icons and Dark, Light, Preview & Settings screenshots
+├── src/
+│   ├── App.cs                              # Single-instance mutex, wakeup event & --diagnose self-test
+│   ├── CameraEngine.cs                     # Dedicated MTA DirectShow engine with coalesced writes
+│   ├── DirectShowInterop.cs                # Direct COM bindings (IAMCameraControl, IAMVideoProcAmp)
+│   ├── MediaFoundationPreview.cs           # Zero-dependency IMFSourceReader live preview grabber
+│   ├── HotkeyManager.cs                    # Win32 global hotkey (Ctrl+Alt+N show/hide)
+│   ├── MainWindow.cs                       # Sidecar preview, tabbed controls, 2-axis resize & Settings
+│   ├── Models.cs                           # Camera property, preset & settings persistence models
+│   ├── SettingsManager.cs                  # Portable settings.json, migration & Windows Startup key
+│   ├── ThemePalette.cs                     # AudioRoute-unified Dark/Light palettes & alias shortener
+│   └── TrayIconManager.cs                  # Dual-state live-badge tray icon & quick context menu
+└── docs/
+    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.0)
+    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.0)
+```
+
+### Companion App
+- [**AudioRoute**](https://github.com/arpkan/audio-route) — Sibling Windows 11 floating widget for 1-tap system audio switching and isolated per-app speaker & mic routing, sharing the same Fluent design system and multi-monitor engine.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
