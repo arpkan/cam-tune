@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/camtune.png" alt="CamTune Icon" width="76" />
+
 # CamTune
 
 **A lightweight, native Windows 11 floating widget for live webcam control — focus, exposure, white balance, image adjustments, 1-tap presets, automatic restore, and a zero-shift side-docked live preview.**
@@ -62,7 +64,7 @@ Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arp
 | **Dual-MTA Thread Isolation** | Runs DirectShow camera writes (with coalesced latest-value queuing) and Media Foundation frame capture (NV12/YUY2/MJPG → BGRA32 via Windows Frame Server) on dedicated MTA threads so WPF slider scrubbing stays silky smooth. |
 | **Zero-Shift Sidecar Preview Engine** | Dynamically detects available work area on the active display (`MONITORINFOEX.rcWork`), docks the preview drawer outward to Left or Right at bound card height, and atomically offsets `SetWindowPos` so controls remain pixel-pinned. |
 | **Native ARM64 & x64 Single-File Builds** | Cross-compiles self-contained standalone executables for both `win-arm64` (`PE 0xAA64`, zero Prism emulation) and `win-x64` (`PE 0x8664`) via `build.ps1` and GitHub Actions CI/CD with SHA-256 checksums. |
-| **Windows 11 & AudioRoute Suite Parity** | Shared Fluent Dark/Light live theme sync (`AppsUseLightTheme`), free 2-axis edge/corner `Thumb` resizing (`340–760 px`), per-monitor remembered scaling (`85%–160%`), physical-pixel multi-monitor persistence, cached dual-state tray icon, global hotkey (`Ctrl+Alt+N`), single-instance guard, and `--diagnose` hardware self-test. |
+| **Windows 11 & AudioRoute Suite Parity** | Shared Fluent Layered Glass app/header/tray icons, Fluent Dark/Light live theme sync (`AppsUseLightTheme`), free 2-axis edge/corner `Thumb` resizing (`340–760 px`), per-monitor remembered scaling (`85%–160%`), physical-pixel multi-monitor persistence, cached dual-state tray icon, global hotkey (`Ctrl+Alt+N`), single-instance guard, and `--diagnose` hardware self-test. |
 
 ---
 
@@ -116,7 +118,7 @@ cam-tune/
 ├── CamTune.csproj                          # .NET 8 WPF multi-RID project (win-arm64; win-x64)
 ├── build.ps1                               # Native ARM64 / x64 single-file build script
 ├── .github/workflows/build-and-release.yml # Automated CI build & GitHub Release + SHA-256 sums
-├── assets/                                 # App icons and Dark, Light, Preview & Settings screenshots
+├── assets/                                 # Fluent Layered Glass app/tray icons & preview screenshots
 ├── src/
 │   ├── App.cs                              # Single-instance mutex, wakeup event & --diagnose self-test
 │   ├── CameraEngine.cs                     # Dedicated MTA DirectShow engine with coalesced writes
@@ -129,8 +131,8 @@ cam-tune/
 │   ├── ThemePalette.cs                     # AudioRoute-unified Dark/Light palettes & alias shortener
 │   └── TrayIconManager.cs                  # Dual-state live-badge tray icon & quick context menu
 └── docs/
-    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.0)
-    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.0)
+    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.1)
+    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.1)
 ```
 
 ### Companion App
