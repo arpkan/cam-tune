@@ -131,12 +131,13 @@ cam-tune/
 │   ├── ThemePalette.cs                     # AudioRoute-unified Dark/Light palettes & alias shortener
 │   └── TrayIconManager.cs                  # Dual-state live-badge tray icon & quick context menu
 └── docs/
-    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.1)
-    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.1)
+    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.2)
+    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.2)
 ```
 
-### Companion App
+### Companion Apps
 - [**AudioRoute**](https://github.com/arpkan/audio-route) — Sibling Windows 11 floating widget for 1-tap system audio switching and isolated per-app speaker & mic routing, sharing the same Fluent design system and multi-monitor engine.
+- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, zero-shift Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
 
 ---
 

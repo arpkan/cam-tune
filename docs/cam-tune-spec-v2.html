@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.1</title>
+  <title>CamTune — Specification v2.2</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.1</h1>
+      <h1>CamTune — Specification v2.2</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.1)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.2)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
-        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.1 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
+        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.2 →</a>
       </div>
     </header>
 
@@ -323,11 +323,13 @@
       <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
       <ul>
         <li><strong>Header Layout:</strong> Left drag region holds a <code>20×20</code> Fluent Layered Glass app icon with an overlaid <code>8×8</code> top-right live status dot badge outlined in <code>BrushCardBg</code> (<code>BrushSuccess</code> ready, <code>BrushAccent</code> live preview active, <code>BrushError</code> no camera), title <code>"CamTune"</code> (<code>13 pt</code> SemiBold, <code>CharacterEllipsis</code>), and—only while Live Preview is streaming—a compact clickable cyan <code>LIVE</code> pill (clicking immediately closes Live Preview and turns off the webcam LED).</li>
-        <li><strong>4 Unmistakable Right-Aligned Header Icon Buttons (<code>30×30 DIP</code>):</strong>
+        <li><strong>4 Unmistakable Right-Aligned Header Icon Buttons (<code>32×32 DIP</code>, AudioRoute &amp; CalQuick Suite Parity):</strong> Matching AudioRoute's <code>32×32</code> touch/mouse targets (<code>CornerRadius = 8</code>, <code>14 px</code> centered icon inside a <code>24×24 Viewbox</code> or <code>StrokeThickness = 1.45</code> for crisp uniform strokes):
           <ol>
             <li><strong>Live Preview Toggle:</strong> Video camera icon (toggles side-docked Live Preview drawer; highlights in <code>BrushAccentBg</code> / <code>BrushAccent</code> when active).</li>
             <li><strong>Always on Top Toggle:</strong> Pin icon (controls <code>Window.Topmost</code>).</li>
-            <li><strong>Settings Toggle:</strong> Gear icon (opens/closes locked-height Settings subview).</li>
+            <li><strong>Settings Toggle:</strong> Smooth <strong>8-tooth rounded Fluent/Lucide gear</strong> icon (replaces the older jagged polygonal cog; opens/closes locked-height Settings subview). Exact WPF <code>Geometry.Parse</code> path (<code>24×24</code>):
+              <code>M12,8.8 A3.2,3.2 0 1,0 12,15.2 A3.2,3.2 0 1,0 12,8.8 Z M19.4,15 a1.65,1.65 0 0,0 .33,1.82 l.06,.06 a2,2 0 1,1 -2.83,2.83 l-.06,-.06 a1.65,1.65 0 0,0 -1.82,-.33 a1.65,1.65 0 0,0 -1,1.51 V21 a2,2 0 1,1 -4,0 v-.09 A1.65,1.65 0 0,0 9,19.4 a1.65,1.65 0 0,0 -1.82,.33 l-.06,.06 a2,2 0 1,1 -2.83,-2.83 l.06,-.06 a1.65,1.65 0 0,0 .33,-1.82 a1.65,1.65 0 0,0 -1.51,-1 H3 a2,2 0 1,1 0,-4 h.09 A1.65,1.65 0 0,0 4.6,9 a1.65,1.65 0 0,0 -.33,-1.82 l-.06,-.06 a2,2 0 1,1 2.83,-2.83 l.06,.06 a1.65,1.65 0 0,0 1.82,.33 h.01 a1.65,1.65 0 0,0 1,-1.51 V3 a2,2 0 1,1 4,0 v.09 a1.65,1.65 0 0,0 1,1.51 h.01 a1.65,1.65 0 0,0 1.82,-.33 l.06,-.06 a2,2 0 1,1 2.83,2.83 l-.06,.06 a1.65,1.65 0 0,0 -.33,1.82 v.01 a1.65,1.65 0 0,0 1.51,1 H21 a2,2 0 1,1 0,4 h-.09 a1.65,1.65 0 0,0 -1.51,1 Z</code>
+            </li>
             <li><strong>Hide to Tray:</strong> Minimize bar icon (stops Live Preview immediately and hides to system tray; <code>Ctrl+Alt+N</code> restores).</li>
           </ol>
         </li>
@@ -758,6 +760,16 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.2</code></td>
+            <td>2026-12-27</td>
+            <td>
+              Standardized the 4 header action buttons in §2.3 to <strong><code>32×32 DIP</code></strong> (matching
+              <strong>AudioRoute</strong> &amp; <strong>CalQuick</strong>), upgraded the Settings icon to the
+              <strong>smooth 8-tooth rounded Fluent gear</strong> SVG path, and specified crisp <code>24×24 Viewbox</code> /
+              <code>1.45 px</code> stroke proportions across all header icons.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.1</code></td>
             <td>2026-12-15</td>

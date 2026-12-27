@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — UI Design v2.1</title>
+  <title>CamTune — UI Design v2.2</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -231,14 +231,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.1)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.2)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Zero-Shift · Side Preview · AudioRoute Suite</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Ultra-compact floating webcam tuner with a <strong class="text-[var(--foreground)]">zero-shift side-docked Live Preview</strong>, <strong class="text-[var(--foreground)]">floating Save Preset popover</strong>, <strong class="text-[var(--foreground)]">zero-jump tabbed controls</strong>, and full <strong class="text-[var(--foreground)]">AudioRoute</strong> visual &amp; scaling consistency.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.1 →</a>
+          <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <span class="text-xs text-[var(--muted-foreground)]">Try toggling Live Preview or + Save — notice controls stay 100% motionless!</span>
         </div>
@@ -520,11 +520,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.1</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.2</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.1 · 2026-12-15</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.2 · 2026-12-27</span>
+          <span class="text-[var(--muted-foreground)]">Standardized the 4 header action buttons to <strong class="text-[var(--foreground)]">32×32 px</strong> (matching AudioRoute &amp; CalQuick) with the <strong class="text-[var(--foreground)]">smooth 8-tooth rounded Fluent gear</strong> icon.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.1 · 2026-12-15</span>
           <span class="text-[var(--muted-foreground)]">Updated the app and System Tray emblem to the finalized <strong class="text-[var(--foreground)]">Fluent Layered Glass</strong> icon (<code>assets/camtune.ico</code> &amp; <code>assets/camtune-live.ico</code>), paired visually with sibling app <strong>AudioRoute</strong>.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -1090,19 +1094,19 @@
       return `
         <button onclick="togglePreview()"
           title="Toggle Side-Docked Live Preview"
-          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(state.previewOpen)}">${SVG.cam}</button>
         <button onclick="state.pinnedTop=!state.pinnedTop;showToast(state.pinnedTop?'Pinned Always on Top':'Unpinned');render();"
           title="Always on Top"
-          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(state.pinnedTop)}">${SVG.pin}</button>
         <button onclick="toggleSettingsView()"
           title="Settings, Cameras &amp; UI Size"
-          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(state.view === 'settings')}">${SVG.gear}</button>
         <button onclick="state.previewOpen=false;state.trayMenuOpen=true;showToast('Hidden to System Tray — LED off (Ctrl+Alt+N)');render();"
           title="Hide to System Tray (stops preview &amp; LED)"
-          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(false)}">${SVG.min}</button>
       `;
     }
