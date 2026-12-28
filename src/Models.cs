@@ -90,6 +90,8 @@ namespace CamTune
         public double? CustomHeightDip { get; set; }
         public double PreviewWidthDip { get; set; } = 280.0;
         public bool AlwaysOnTop { get; set; } = true;
+        public bool StartMinimized { get; set; } = false;
+        public bool LastWindowVisible { get; set; } = true;
         public bool HotkeysEnabled { get; set; } = true;
         public string ThemePreference { get; set; } = "Auto";
         public bool MirrorPreview { get; set; } = true;

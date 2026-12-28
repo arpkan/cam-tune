@@ -151,6 +151,7 @@ namespace CamTune
         private CheckBox _chkRestoreValues = null!;
         private CheckBox _chkMirror = null!;
         private CheckBox _chkStartup = null!;
+        private CheckBox _chkStartMin = null!;
         private CheckBox _chkHotkeys = null!;
         private TextBlock _scaleMonitorTag = null!;
         private TextBlock _scalePercentText = null!;
@@ -1516,6 +1517,22 @@ namespace CamTune
 
             genStack.Children.Add(CreateHairlineDivider());
 
+            _chkStartMin = CreateFluentToggleSwitch(
+                CreateToggleLabelStack("Start Minimized to Tray", "Start hidden in tray; otherwise remember last state"),
+                _settings.StartMinimized,
+                "BrushAccent");
+            _chkStartMin.Margin = new Thickness(0, 6, 0, 6);
+            _chkStartMin.Click += (_, _) =>
+            {
+                if (_updatingUi) return;
+                _settings.StartMinimized = _chkStartMin.IsChecked == true;
+                SettingsManager.Save(_settings);
+                ShowToast(_settings.StartMinimized ? "Start minimized enabled" : "Start minimized disabled (remembers last state)");
+            };
+            genStack.Children.Add(_chkStartMin);
+
+            genStack.Children.Add(CreateHairlineDivider());
+
             _chkHotkeys = CreateFluentToggleSwitch(
                 CreateToggleLabelStack("Global Hotkey", "Ctrl+Alt+N to show / hide"),
                 _settings.HotkeysEnabled,
@@ -1785,6 +1802,15 @@ namespace CamTune
 
         #region Event Wiring & Global Hotkeys
 
+        public bool ShouldStartMinimized => _settings.StartMinimized || !_settings.LastWindowVisible;
+
+        public void StartHiddenInTray()
+        {
+            // Ensure Win32 HWND is created so SourceInitialized attaches WndProc and registers global hotkey
+            // immediately with zero visual flash.
+            new WindowInteropHelper(this).EnsureHandle();
+        }
+
         private void WireEvents()
         {
             SourceInitialized += (_, _) =>
@@ -1893,6 +1919,17 @@ namespace CamTune
                 }
                 if (!ok) ShowToast("Could not update Windows startup entry");
             });
+            _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
+            {
+                _settings.StartMinimized = !_settings.StartMinimized;
+                SettingsManager.Save(_settings);
+                if (_chkStartMin != null)
+                {
+                    _updatingUi = true;
+                    try { _chkStartMin.IsChecked = _settings.StartMinimized; }
+                    finally { _updatingUi = false; }
+                }
+            });
             _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
             _tray.SelectCameraRequested += path => Dispatcher.BeginInvoke(() => SelectCamera(path));
             _tray.ApplyPresetRequested += name => Dispatcher.BeginInvoke(() => ApplyPresetByName(name));
@@ -1907,6 +1944,7 @@ namespace CamTune
             _tray.GetPreviewState = () => _previewOpen;
             _tray.GetTopmostState = () => Topmost;
             _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
+            _tray.GetStartMinimizedState = () => _settings.StartMinimized;
         }
 
         private void ApplyHotkeys(bool reportConflict)
@@ -4230,6 +4268,11 @@ namespace CamTune
 
         public void BringToFront()
         {
+            if (!_settings.LastWindowVisible)
+            {
+                _settings.LastWindowVisible = true;
+                SettingsManager.Save(_settings);
+            }
             if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             Activate();
@@ -4238,6 +4281,12 @@ namespace CamTune
 
         private void HideToTray()
         {
+            SavePositionNow();
+            if (_settings.LastWindowVisible)
+            {
+                _settings.LastWindowVisible = false;
+                SettingsManager.Save(_settings);
+            }
             ClosePresetPopover();
             if (_settingsOpen)
             {
@@ -4368,10 +4417,10 @@ namespace CamTune
 
         private void SavePositionNow()
         {
-            if (_isRestoringPosition || WindowState == WindowState.Minimized) return;
+            if (_isRestoringPosition || !IsVisible || WindowState == WindowState.Minimized) return;
 
             if (_hwnd != IntPtr.Zero && GetWindowRect(_hwnd, out WinRect wr) &&
-                wr.Left > -30000 && wr.Top > -30000)
+                wr.Left > -30000 && wr.Top > -30000 && (wr.Right - wr.Left) > 50 && (wr.Bottom - wr.Top) > 50)
             {
                 // Persist the control-card anchor pixel coordinates (independent of open left-side preview!)
                 int anchorLeftPx = wr.Left;

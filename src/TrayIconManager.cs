@@ -23,6 +23,7 @@ namespace CamTune
         public event Action? ResetCameraRequested;
         public event Action? ToggleTopmostRequested;
         public event Action? ToggleStartupRequested;
+        public event Action? ToggleStartMinimizedRequested;
         public event Action? ResetPositionRequested;
         public event Action? ExitRequested;
         public event Action<string>? SelectCameraRequested;
@@ -33,6 +34,7 @@ namespace CamTune
         public Func<bool>? GetPreviewState;
         public Func<bool>? GetTopmostState;
         public Func<bool>? GetStartupState;
+        public Func<bool>? GetStartMinimizedState;
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern bool DestroyIcon(IntPtr handle);
@@ -131,6 +133,10 @@ namespace CamTune
             var startItem = new ToolStripMenuItem("Start with Windows") { Checked = GetStartupState?.Invoke() == true };
             startItem.Click += (_, _) => ToggleStartupRequested?.Invoke();
             _menu.Items.Add(startItem);
+
+            var startMinItem = new ToolStripMenuItem("Start Minimized") { Checked = GetStartMinimizedState?.Invoke() == true };
+            startMinItem.Click += (_, _) => ToggleStartMinimizedRequested?.Invoke();
+            _menu.Items.Add(startMinItem);
 
             var resetPosItem = new ToolStripMenuItem("Reset Position & Size");
             resetPosItem.Click += (_, _) => ResetPositionRequested?.Invoke();

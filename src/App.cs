@@ -53,8 +53,16 @@ namespace CamTune
             };
             watcher.Start();
 
-            window.Show();
-            app.Run(window);
+            if (window.ShouldStartMinimized)
+            {
+                window.StartHiddenInTray();
+                app.Run();
+            }
+            else
+            {
+                window.Show();
+                app.Run(window);
+            }
         }
 
         private static void RunHardwareSelfTest()
