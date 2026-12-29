@@ -138,7 +138,7 @@ namespace CamTune
         private WrapPanel _cameraChipsPanel = null!;
         private WrapPanel _presetsPanel = null!;
 
-        // Zero-shift floating Save Preset overlay
+        // Floating Save Preset overlay
         private Border _presetPopoverScrim = null!;
         private Border _presetPopover = null!;
         private TextBox _presetNameInput = null!;
@@ -474,7 +474,7 @@ namespace CamTune
 
             cardOverlayRoot.Children.Add(cardGrid);
 
-            // Zero-shift floating Save Preset Popover + click-away dim scrim
+            // Floating Save Preset Popover + click-away dim scrim
             BuildSavePresetOverlay(cardOverlayRoot);
 
             // Non-resizing floating Toast Overlay (with optional 4.5 s Undo pill)
@@ -2795,7 +2795,7 @@ namespace CamTune
 
         #endregion
 
-        #region Presets, Zero-Shift Save Overlay & Undo Delete
+        #region Presets, Floating Save Overlay & Undo Delete
 
         private List<CameraPreset> GetPresetsForActiveCamera()
         {
@@ -3014,13 +3014,13 @@ namespace CamTune
 
         #endregion
 
-        #region Zero-Shift Side-Docked Live Preview (§3.1)
+        #region Side-Docked Live Preview (§3.1)
 
         private void TogglePreview()
         {
             if (_previewOpen)
             {
-                StopPreviewWithZeroShift();
+                StopPreviewAnchored();
             }
             else
             {
@@ -3030,13 +3030,13 @@ namespace CamTune
                     return;
                 }
                 if (_settingsOpen) ToggleSettings();
-                OpenPreviewWithZeroShift();
+                OpenPreviewAnchored();
             }
             UpdateHeaderButtonStates();
             UpdateStatusIndicator();
         }
 
-        private void OpenPreviewWithZeroShift()
+        private void OpenPreviewAnchored()
         {
             double controlsScreenXBefore = double.NaN;
             WinRect oldWinRect = default;
@@ -3122,7 +3122,7 @@ namespace CamTune
             StartPreviewForActiveCamera();
         }
 
-        private void StopPreviewWithZeroShift()
+        private void StopPreviewAnchored()
         {
             double controlsScreenXBefore = double.NaN;
             WinRect oldWinRect = default;
@@ -3174,7 +3174,7 @@ namespace CamTune
                 {
                     int w = wr.Right - wr.Left;
                     int newLeft = wr.Left - driftPx;
-                    // Only apply zero-shift correction if it stays inside work area
+                    // Only apply anchor correction if it stays inside work area
                     if (newLeft >= mi.rcWork.Left && newLeft + w <= mi.rcWork.Right)
                     {
                         SetWindowPos(_hwnd, IntPtr.Zero, newLeft, wr.Top, 0, 0,
@@ -4346,7 +4346,7 @@ namespace CamTune
             }
             if (_previewOpen)
             {
-                StopPreviewWithZeroShift();
+                StopPreviewAnchored();
             }
             UpdateHeaderButtonStates();
             UpdateStatusIndicator();

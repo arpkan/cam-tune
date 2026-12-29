@@ -232,10 +232,10 @@
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.2)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Zero-Shift · Side Preview · AudioRoute Suite</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Side Preview · Presets · AudioRoute Suite</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Ultra-compact floating webcam tuner with a <strong class="text-[var(--foreground)]">zero-shift side-docked Live Preview</strong>, <strong class="text-[var(--foreground)]">floating Save Preset popover</strong>, <strong class="text-[var(--foreground)]">zero-jump tabbed controls</strong>, and full <strong class="text-[var(--foreground)]">AudioRoute</strong> visual &amp; scaling consistency.
+          Ultra-compact floating webcam tuner with a <strong class="text-[var(--foreground)]">side-docked Live Preview</strong>, <strong class="text-[var(--foreground)]">floating Save Preset popover</strong>, <strong class="text-[var(--foreground)]">steady-height tabbed controls</strong>, and full <strong class="text-[var(--foreground)]">AudioRoute</strong> visual &amp; scaling consistency.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
           <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
@@ -270,7 +270,7 @@
     <!-- Main 2-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left: Simulated Windows 11 Desktop Stage + Zero-Shift Sidecar Preview + Floating Controls + Tray -->
+      <!-- Left: Simulated Windows 11 Desktop Stage + Sidecar Preview + Floating Controls + Tray -->
       <div class="lg:col-span-8 space-y-4">
         <div id="desktop-stage" class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-5 flex flex-col gap-4 overflow-hidden">
 
@@ -294,7 +294,7 @@
           <div id="anchor-arena" class="w-full min-h-[345px] flex items-start py-1 transition-none">
             <div id="win-shell" class="win-shell flex items-stretch gap-2 max-w-full" data-widget-theme="dark">
 
-              <!-- SIDE-DOCKED LIVE PREVIEW DRAWER (Opens outward to Left or Right — ZERO shift to controls!) -->
+              <!-- SIDE-DOCKED LIVE PREVIEW DRAWER (Opens outward to Left or Right without moving controls!) -->
               <div id="preview-drawer" class="hidden win-card rounded-[14px] p-2.5 flex-col relative select-none shrink-0" style="width:268px;">
                 <!-- Outer edge resize handle for preview width -->
                 <div id="preview-resize-handle" class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'preview')" title="Drag outer edge to resize Live Preview width"></div>
@@ -425,7 +425,7 @@
                 <!-- Scrollable Card Body (Main View or Locked-Height Settings View) -->
                 <div id="widget-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5"></div>
 
-                <!-- ZERO-SHIFT FLOATING SAVE PRESET POPOVER (Layered over card — 0 px layout shift!) -->
+                <!-- FLOATING SAVE PRESET POPOVER (Layered over card without moving controls!) -->
                 <div id="preset-popover-scrim" onclick="closePresetOverlay()" class="hidden absolute inset-0 z-20 rounded-[14px]" style="background:var(--w-scrim);"></div>
                 <div id="preset-popover" class="hidden absolute left-3 right-3 top-11 z-30 rounded-[11px] p-3 shadow-2xl popover-anim space-y-2.5"
                   style="background:var(--w-popover);border:1px solid var(--w-accent);">
@@ -533,7 +533,7 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.0 · 2026-12-15</span>
-          <span class="text-[var(--muted-foreground)]">Initial standalone v2 interactive UI design aligning <strong class="text-[var(--foreground)]">CamTune</strong> with the <strong class="text-[var(--foreground)]">AudioRoute</strong> design system: zero-shift side-docked Live Preview drawer (smart left/right screen anchoring with live visual filter simulation), zero-shift floating Save Preset popover + 4.5 s Undo delete toast, unified 2-row Camera + Presets top card, zero-jump tabbed tuning card (<code>Lens</code> / <code>Image</code> / <code>More</code> / <code>All</code>, ~318 px tall), free 2-axis resizing, per-monitor UI Size stepper + presets, Fluent toggle switches, and Dark/Light theme sync.</span>
+          <span class="text-[var(--muted-foreground)]">Initial standalone v2 interactive UI design aligning <strong class="text-[var(--foreground)]">CamTune</strong> with the <strong class="text-[var(--foreground)]">AudioRoute</strong> design system: side-docked Live Preview drawer (smart left/right screen anchoring with live visual filter simulation), floating Save Preset popover + 4.5 s Undo delete toast, unified 2-row Camera + Presets top card, steady-height tabbed tuning card (<code>Lens</code> / <code>Image</code> / <code>More</code> / <code>All</code>, ~318 px tall), free 2-axis resizing, per-monitor UI Size stepper + presets, Fluent toggle switches, and Dark/Light theme sync.</span>
         </div>
       </div>
     </footer>
@@ -554,14 +554,14 @@
       {
         id: 'side-preview',
         tag: 'Spec §3.1',
-        title: 'Zero-Shift Side-Docked Live Preview',
+        title: 'Side-Docked Live Preview',
         desc: 'Opens outward to the Left (when right-docked) or Right (when left-docked) at the exact card height. Every slider stays 100% motionless — drag sliders to see live preview changes!',
         action: () => { applyScenario('preview'); }
       },
       {
         id: 'preset-overlay',
         tag: 'Spec §3.2',
-        title: 'Zero-Shift Floating Save Preset Popover',
+        title: 'Floating Save Preset Popover',
         desc: 'Clicking + Save opens a floating overlay over the card (0 px shift) with 1-tap quick names. Deleting a preset triggers a non-resizing 4.5 s Undo toast.',
         action: () => { applyScenario('save-preset'); }
       },
@@ -1444,7 +1444,7 @@
       dBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'dark' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
       lBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'light' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
 
-      // Dock side anchor buttons (demonstrates zero-shift anchoring on either monitor edge!)
+      // Dock side anchor buttons (demonstrates edge anchoring on either monitor edge!)
       const dr = document.getElementById('dock-right');
       const dl = document.getElementById('dock-left');
       dr.style.borderColor = state.dockSide === 'right' ? 'var(--primary)' : '';

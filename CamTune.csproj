@@ -14,7 +14,7 @@
     <Product>CamTune</Product>
     <Version>2.5.1</Version>
     <ApplicationIcon>assets\camtune.ico</ApplicationIcon>
-    <Description>Lightweight native Windows 11 floating widget for live webcam adjustments including focus, exposure, white balance, presets, and zero-shift side-docked preview.</Description>
+    <Description>Lightweight native Windows 11 floating widget for live webcam adjustments including focus, exposure, white balance, presets, and side-docked live preview.</Description>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

@@ -4,7 +4,7 @@
 
 # CamTune
 
-**A lightweight, native Windows 11 floating widget for live webcam control — focus, exposure, white balance, image adjustments, 1-tap presets, automatic restore, and a zero-shift side-docked live preview.**
+**A lightweight, native Windows 11 floating widget for live webcam control — focus, exposure, white balance, image adjustments, 1-tap presets, automatic restore, and a side-docked live preview.**
 
 Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arpkan/audio-route) with **C# + WPF on .NET 8** using direct **Windows DirectShow & Media Foundation COM interop** — zero third-party NuGet dependencies, compiled natively for both **ARM64** and **x64**.
 
@@ -21,9 +21,9 @@ Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arp
 ## Preview
 
 <p align="center">
-  <img src="assets/camtune-preview.png" alt="CamTune Zero-Shift Side-Docked Live Preview" width="660" />
+  <img src="assets/camtune-preview.png" alt="CamTune Side-Docked Live Preview" width="660" />
   <br />
-  <sub><strong>Zero-Shift Side-Docked Live Preview</strong> — Opens outward to the Left or Right at the exact card height without moving any slider, with Fit/Fill crop, Mirror flip, and instant webcam LED teardown</sub>
+  <sub><strong>Side-Docked Live Preview</strong> — Opens outward to the Left or Right at the exact card height without moving any slider, with Fit/Fill crop, Mirror flip, and instant webcam LED teardown</sub>
 </p>
 
 <table>
@@ -51,7 +51,7 @@ Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arp
 ## What It Solves
 
 - **Live Tuning During Active Meetings:** Windows 11 buries webcam controls inside legacy UVC dialogs or heavy vendor suites. CamTune talks directly to `IAMCameraControl` and `IAMVideoProcAmp` without locking the video stream, so you can tune **Focus**, **Exposure**, **Zoom**, **Brightness**, **Contrast**, **White Balance**, **Saturation**, **Sharpness**, and ePTZ while **Microsoft Teams**, **Zoom**, **Google Meet**, or **OBS** is streaming.
-- **Strict Zero-Shift Interaction & Compact Footprint:** Toggling **Live Preview**, opening the floating **Save Preset** popover, switching `Lens` / `Image` / `More` / `All` tabs, or opening **Settings** never shifts controls under your pointer (`ΔX = 0 px`, `ΔY = 0 px`).
+- **Steady, Fixed-Position Controls & Compact Footprint:** Toggling **Live Preview**, opening the floating **Save Preset** popover, switching `Lens` / `Image` / `More` / `All` tabs, or opening **Settings** never moves controls under your pointer (`ΔX = 0 px`, `ΔY = 0 px`).
 - **Remembers Your Camera Tuning Across Reboots & Wake:** USB webcams commonly reset to factory defaults after a reboot or sleep/wake. CamTune automatically persists your latest per-camera slider values & `Auto` flags (plus 1-tap presets with `4.5 s` Undo delete) and re-applies them cleanly on startup and wake.
 
 ---
@@ -62,7 +62,7 @@ Built as a design-matched sibling app to [**AudioRoute**](https://github.com/arp
 | --- | --- |
 | **DirectShow & Media Foundation COM** | Custom zero-dependency COM bindings for `ICreateDevEnum`, `IAMCameraControl`, `IAMVideoProcAmp`, and Media Foundation `IMFSourceReader` (`MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING`)—**zero external NuGet packages**. |
 | **Dual-MTA Thread Isolation** | Runs DirectShow camera writes (with coalesced latest-value queuing) and Media Foundation frame capture (NV12/YUY2/MJPG → BGRA32 via Windows Frame Server) on dedicated MTA threads so WPF slider scrubbing stays silky smooth. |
-| **Zero-Shift Sidecar Preview Engine** | Dynamically detects available work area on the active display (`MONITORINFOEX.rcWork`), docks the preview drawer outward to Left or Right at bound card height, and atomically offsets `SetWindowPos` so controls remain pixel-pinned. |
+| **Sidecar Live Preview Engine** | Dynamically detects available work area on the active display (`MONITORINFOEX.rcWork`), docks the preview drawer outward to Left or Right at bound card height, and atomically offsets `SetWindowPos` so controls remain pixel-pinned. |
 | **Native ARM64 & x64 Single-File Builds** | Cross-compiles self-contained standalone executables for both `win-arm64` (`PE 0xAA64`, zero Prism emulation) and `win-x64` (`PE 0x8664`) via `build.ps1` and GitHub Actions CI/CD with SHA-256 checksums. |
 | **Windows 11 & AudioRoute Suite Parity** | Shared Fluent Layered Glass app/header/tray icons, Fluent Dark/Light live theme sync (`AppsUseLightTheme`), free 2-axis edge/corner `Thumb` resizing (`340–760 px`), per-monitor remembered scaling (`85%–160%`), physical-pixel multi-monitor persistence, cached dual-state tray icon, global hotkey (`Ctrl+Alt+N`), single-instance guard, and `--diagnose` hardware self-test. |
 
@@ -94,6 +94,8 @@ Grab the latest standalone binary from [**GitHub Releases**](https://github.com/
 - **`CamTune-win-x64.exe`** — Native Windows 11 / 10 x64 (Intel / AMD)
 
 Place `CamTune.exe` in any writable folder and run it. Settings, aliases, presets, and last camera values are saved automatically beside the executable in `camtune-settings.json`.
+
+**Uninstall:** Turn off *Start with Windows* in Settings (if enabled), quit CamTune from the tray icon, and delete `CamTune.exe` and `camtune-settings.json`.
 
 ### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
@@ -137,7 +139,13 @@ cam-tune/
 
 ### Companion Apps
 - [**AudioRoute**](https://github.com/arpkan/audio-route) — Sibling Windows 11 floating widget for 1-tap system audio switching and isolated per-app speaker & mic routing, sharing the same Fluent design system and multi-monitor engine.
-- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, zero-shift Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, side-docked Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+
+---
+
+## Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, release approval roles, and privacy details.
 
 ---
 
