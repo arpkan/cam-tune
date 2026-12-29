@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.2</title>
+  <title>CamTune — Specification v2.3</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.2</h1>
+      <h1>CamTune — Specification v2.3</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.2)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.3)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
@@ -317,7 +317,7 @@
       <ul>
         <li><strong>Physical Pixel Position &amp; Logical Size Persistence:</strong> Store coordinates of the <em>control card anchor</em> in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) to support secondary and negative-coordinate monitors reliably. Store <code>WidthDip</code>, nullable <code>CustomHeightDip</code>, and <code>PreviewWidthDip</code> in logical DIPs, committed on <code>DragCompleted</code>.</li>
         <li><strong>Active-Monitor Work-Area Clamping:</strong> On move/resize completion (<code>WM_EXITSIZEMOVE</code> or <code>Thumb.DragCompleted</code>), preview open/close, restore, scale change, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp window coordinates and effective logical dimensions strictly inside the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code>.</li>
-        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Matches AudioRoute exactly. Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root shell. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>MonitorScalePercent</code> inside <code>settings.json</code> and switched automatically when dragged across displays. Controlled via Settings <code>[ − ] % [ + ]</code> stepper, quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>), or keyboard shortcuts (<code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>).</li>
+        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Matches AudioRoute exactly. Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root shell. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>MonitorScalePercent</code> inside <code>camtune-settings.json</code> and switched automatically when dragged across displays. Controlled via Settings <code>[ − ] % [ + ]</code> stepper, quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>), or keyboard shortcuts (<code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>).</li>
       </ul>
 
       <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
@@ -386,7 +386,7 @@
             <li>Contains a rounded Fluent <code>TextBox</code> (<code>CornerRadius = 8</code>, auto-focused, <code>MaxLength = 24</code>, <code>Enter</code> saves, <code>Esc</code> cancels), <code>Save</code> accent pill, <code>✕</code> close button, and 4 quick 1-tap name chips (<code>Day</code>, <code>Night</code>, <code>Close-up</code>, <code>Meeting</code>). Saving an existing name updates it in place.</li>
           </ul>
         </li>
-        <li><strong>Preset Delete with 4.5 s Undo Toast:</strong> Clicking <code>×</code> on any preset removes it, saves <code>settings.json</code>, caches the deleted preset + index in <code>_pendingPresetUndo</code>, and displays a non-resizing <code>4.5 s</code> floating toast (<code>"Deleted \"{Name}\""</code> + clickable <code>Undo</code> button).</li>
+        <li><strong>Preset Delete with 4.5 s Undo Toast:</strong> Clicking <code>×</code> on any preset removes it, saves <code>camtune-settings.json</code>, caches the deleted preset + index in <code>_pendingPresetUndo</code>, and displays a non-resizing <code>4.5 s</code> floating toast (<code>"Deleted \"{Name}\""</code> + clickable <code>Undo</code> button).</li>
       </ul>
 
       <h3 id="sec-3-3">§3.3 Compact Zero-Jump Tabbed Tuning Card</h3>
@@ -429,7 +429,7 @@
         <li><strong>Top Navigation Bar:</strong> Left <code>← Back</code> button, centered <code>SETTINGS</code> micro-title, matching AudioRoute's subview layout.</li>
         <li><strong>Cameras &amp; Aliases Card:</strong> Lists every connected DirectShow video device. Each row provides 4 elements:
           <ol>
-            <li><code>⋮⋮</code> unified mouse &amp; touch drag handle to reorder camera chips (persists to <code>CameraOrder</code> in <code>settings.json</code> and syncs with the System Tray menu).</li>
+            <li><code>⋮⋮</code> unified mouse &amp; touch drag handle to reorder camera chips (persists to <code>CameraOrder</code> in <code>camtune-settings.json</code> and syncs with the System Tray menu).</li>
             <li>Cyan accent square visibility checkbox (enforces ≥ 1 visible camera when cameras are connected; IR cameras auto-hidden on first run).</li>
             <li>Full Windows <code>FriendlyName</code> (ellipsized with full tooltip; struck-through when hidden) plus subtle metadata subtitle (e.g., <em>"14 controls"</em> or <em>"IR sensor · 0 controls"</em>).</li>
             <li>Compact editable <strong>Alias</strong> text box (<code>78 px</code> wide, <code>MaxLength = 16</code>, pre-filled via <code>ThemePalette.GenerateDefaultAlias()</code>). Edits save live to <code>CameraAliases</code> and immediately update camera chips.</li>
@@ -437,7 +437,7 @@
         </li>
         <li><strong>General Toggles (Fluent Toggle Switches):</strong> Grouped card with right-aligned <code>38×20</code> pill toggle switches (never stock WPF checkboxes):
           <ul>
-            <li><em>Restore last camera values</em> — automatically saves each camera's latest slider values and <code>Auto</code> flags to <code>LastCameraValues</code> in <code>settings.json</code> and re-applies them on app startup and Windows sleep/wake.</li>
+            <li><em>Restore last camera values</em> — automatically saves each camera's latest slider values and <code>Auto</code> flags to <code>LastCameraValues</code> in <code>camtune-settings.json</code> and re-applies them on app startup and Windows sleep/wake.</li>
             <li><em>Mirror Live Preview</em> — flips live preview horizontally (synced with the Mirror pill on the preview drawer).</li>
             <li><em>Start with Windows</em> — reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CamTune</code> (shows error toast on write failure).</li>
             <li><em>Global Hotkey</em> — enables <code>Ctrl+Alt+N</code> (show/hide widget), reporting any registration conflict via toast.</li>
@@ -633,7 +633,7 @@
 
           <rect x="12" y="138" width="188" height="66" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
           <text x="106" y="164" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">Tray, Hotkeys &amp; Settings</text>
-          <text x="106" y="183" text-anchor="middle" fill="var(--muted)" font-size="11.5">Portable settings.json</text>
+          <text x="106" y="183" text-anchor="middle" fill="var(--muted)" font-size="11.5">camtune-settings.json</text>
 
           <rect x="256" y="24" width="196" height="68" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
           <text x="354" y="51" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">CameraEngine (MTA)</text>
@@ -675,7 +675,7 @@
         <tbody>
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, and <code>--diagnose</code> hardware self-test.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>Enums &amp; DTOs: <code>CameraPropertyId</code>, <code>PropertySection</code>, <code>CameraPropertyState</code>, <code>CameraDeviceInfo</code>, <code>CameraSnapshot</code>, <code>CameraPreset</code>, <code>WidgetSettings</code>.</td></tr>
-          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in <code>settings.json</code> next to <code>CamTune.exe</code> (with fallback to <code>%APPDATA%\CamTune\settings.json</code> if read-only, backward-compatible migration of legacy <code>UiScalePercent</code> into <code>MonitorScalePercent</code>) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in collision-free <code>camtune-settings.json</code> next to <code>CamTune.exe</code> (with one-time safe migration from legacy portable <code>settings.json</code>—verified to belong to CamTune—plus fallback to <code>%APPDATA%\CamTune\camtune-settings.json</code> if read-only, and backward-compatible migration of legacy <code>UiScalePercent</code> into <code>MonitorScalePercent</code>) + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>AudioRoute-unified Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> reader, dynamic resource binder, and <code>GenerateDefaultAlias()</code> camera name shortener.</td></tr>
           <tr><td><code>src/DirectShowInterop.cs</code></td><td>Zero-dependency COM interface definitions (<code>ICreateDevEnum</code>, <code>IPropertyBag</code>, <code>IAMCameraControl</code>, <code>IAMVideoProcAmp</code>).</td></tr>
           <tr><td><code>src/CameraEngine.cs</code></td><td>Dedicated MTA DirectShow worker thread with cached active filter, coalesced async slider property writes, single/full default reset, and preset application.</td></tr>
@@ -686,7 +686,7 @@
         </tbody>
       </table>
 
-      <h3>§7.3 Settings JSON Schema (<code>settings.json</code> next to <code>CamTune.exe</code>)</h3>
+      <h3>§7.3 Settings JSON Schema (<code>camtune-settings.json</code> next to <code>CamTune.exe</code>)</h3>
 <pre>{
   "Left": 1480.0,
   "Top": 420.0,
@@ -760,6 +760,17 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.3</code></td>
+            <td>2026-12-29</td>
+            <td>
+              Standardized portable config filename across the 5-app SnapDeck suite (§2, §3, §4, §7.2, §7.3): renamed
+              <code>settings.json</code> to collision-free <strong><code>camtune-settings.json</code></strong>
+              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) with automatic
+              one-time safe migration from legacy portable <code>settings.json</code> (only when verified to belong to
+              CamTune so sibling apps in a shared folder never collide).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.2</code></td>
             <td>2026-12-27</td>

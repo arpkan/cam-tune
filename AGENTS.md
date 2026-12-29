@@ -13,7 +13,7 @@ Include GitHub (`arpkan/cam-tune`, default branch `main`) as a standard part of 
 - Keep local work synced with `origin/main` once changes are built and verified (e.g., via `.\build.ps1 -Arch all` or the targeted architecture).
 - Use clear, concise commit messages (e.g., `feat:`, `fix:`, `docs:`, `chore:`).
 - Keep `README.md`, `docs/cam-tune-spec-v2.html`, `docs/cam-tune-ui-v2.html`, and GitHub repo metadata (About description and topics) aligned when user-facing features or milestones change.
-- Never commit build outputs (`bin/`, `obj/`, `dist/`, `*.exe`) or local user state (`settings.json`, `*.bak*`, `docs/qa-test-report*.html`).
+- Never commit build outputs (`bin/`, `obj/`, `dist/`, `*.exe`) or local user state (`camtune-settings.json`, `settings.json`, `*.bak*`, `docs/qa-test-report*.html`).
 
 ## GitHub Actions Verification
 - Every push to `main` runs `.github/workflows/build-and-release.yml` (**Build & Release (ARM64 + x64)**), producing `CamTune-win-arm64.exe`, `CamTune-win-x64.exe`, and `SHA256SUMS.txt`.

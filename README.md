@@ -76,7 +76,7 @@ flowchart LR
     Cam["CameraEngine (MTA Thread)<br/>Coalesced IAMCameraControl & IAMVideoProcAmp"]
     MF["MediaFoundationPreview (MTA Thread)<br/>IMFSourceReader · Windows Frame Server"]
     Sys["System Integration<br/>TrayIcon · Global Hotkey · Wake Restore"]
-    Store["SettingsManager<br/>Portable settings.json · Presets · Last Values"]
+    Store["SettingsManager<br/>Portable camtune-settings.json · Presets · Last Values"]
 
     UI <-->|Async Coalesced Writes / Snapshots| Cam
     UI <-->|Latest-Frame BGRA32 Render| MF
@@ -93,7 +93,7 @@ Grab the latest standalone binary from [**GitHub Releases**](https://github.com/
 - **`CamTune-win-arm64.exe`** — Native Windows 11 ARM64 (Snapdragon / Copilot+ PCs)
 - **`CamTune-win-x64.exe`** — Native Windows 11 / 10 x64 (Intel / AMD)
 
-Place `CamTune.exe` in any writable folder and run it. Settings, aliases, presets, and last camera values are saved automatically beside the executable in `settings.json`.
+Place `CamTune.exe` in any writable folder and run it. Settings, aliases, presets, and last camera values are saved automatically beside the executable in `camtune-settings.json` (with automatic safe migration from legacy `settings.json`).
 
 ### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
@@ -127,11 +127,11 @@ cam-tune/
 │   ├── HotkeyManager.cs                    # Win32 global hotkey (Ctrl+Alt+N show/hide)
 │   ├── MainWindow.cs                       # Sidecar preview, tabbed controls, 2-axis resize & Settings
 │   ├── Models.cs                           # Camera property, preset & settings persistence models
-│   ├── SettingsManager.cs                  # Portable settings.json, migration & Windows Startup key
+│   ├── SettingsManager.cs                  # Portable camtune-settings.json, migration & Windows Startup key
 │   ├── ThemePalette.cs                     # AudioRoute-unified Dark/Light palettes & alias shortener
 │   └── TrayIconManager.cs                  # Dual-state live-badge tray icon & quick context menu
 └── docs/
-    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.2)
+    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.3)
     └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.2)
 ```
 

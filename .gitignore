@@ -7,6 +7,7 @@ dist/
 *.pdb
 
 # Personal local settings, test backups & local QA captures
+camtune-settings.json
 settings.json
 *.bak*
 docs/qa-test-report*.html

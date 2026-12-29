@@ -20,15 +20,81 @@ namespace CamTune
         private static string PortableDir =>
             Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
-        private static string PortableSettingsPath => Path.Combine(PortableDir, "settings.json");
+        private static string PortableSettingsPath => Path.Combine(PortableDir, "camtune-settings.json");
 
-        private static string FallbackSettingsPath =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CamTune", "settings.json");
+        private static string LegacyPortableSettingsPath => Path.Combine(PortableDir, "settings.json");
+
+        private static string FallbackAppDataDir =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CamTune");
+
+        private static string FallbackSettingsPath => Path.Combine(FallbackAppDataDir, "camtune-settings.json");
+
+        private static string LegacyFallbackSettingsPath => Path.Combine(FallbackAppDataDir, "settings.json");
 
         private static string? _resolvedPath;
-        public static string ActiveSettingsPath => _resolvedPath ??= IsDirectoryWritable(PortableDir)
-            ? PortableSettingsPath
-            : FallbackSettingsPath;
+        public static string ActiveSettingsPath => _resolvedPath ??= ResolveSettingsPath();
+
+        private static string ResolveSettingsPath()
+        {
+            if (IsDirectoryWritable(PortableDir))
+            {
+                // One-time safe migration from legacy portable settings.json (verified CamTune schema) or %APPDATA%
+                try
+                {
+                    if (!File.Exists(PortableSettingsPath))
+                    {
+                        if (File.Exists(LegacyPortableSettingsPath) && LooksLikeCamTuneSettings(LegacyPortableSettingsPath))
+                            File.Copy(LegacyPortableSettingsPath, PortableSettingsPath, overwrite: false);
+                        else if (File.Exists(FallbackSettingsPath))
+                            File.Copy(FallbackSettingsPath, PortableSettingsPath, overwrite: false);
+                        else if (File.Exists(LegacyFallbackSettingsPath))
+                            File.Copy(LegacyFallbackSettingsPath, PortableSettingsPath, overwrite: false);
+                    }
+                }
+                catch { }
+                return PortableSettingsPath;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(FallbackAppDataDir);
+                if (!File.Exists(FallbackSettingsPath) && File.Exists(LegacyFallbackSettingsPath))
+                    File.Copy(LegacyFallbackSettingsPath, FallbackSettingsPath, overwrite: false);
+            }
+            catch { }
+
+            return FallbackSettingsPath;
+        }
+
+        internal static bool LooksLikeCamTuneSettings(string filePath)
+        {
+            try
+            {
+                string raw = File.ReadAllText(filePath);
+                using var doc = JsonDocument.Parse(raw);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return false;
+                foreach (var prop in doc.RootElement.EnumerateObject())
+                {
+                    if (prop.Name.Equals("CameraOrder", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("HiddenCameraPaths", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("CameraAliases", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("LastCameraValues", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("LastActivePresets", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("PreviewWidthDip", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("RestoreLastValuesOnStartup", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("MirrorPreview", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("ActiveTab", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         private static bool IsDirectoryWritable(string dir)
         {
@@ -158,14 +224,30 @@ namespace CamTune
             return "Lens";
         }
 
+        private static readonly object SaveLock = new object();
+
         public static void Save(WidgetSettings settings)
         {
             try
             {
-                string path = ActiveSettingsPath;
-                string? dir = Path.GetDirectoryName(path);
-                if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-                File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+                lock (SaveLock)
+                {
+                    string path = ActiveSettingsPath;
+                    string? dir = Path.GetDirectoryName(path);
+                    if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+                    string json = JsonSerializer.Serialize(settings, JsonOptions);
+                    string tmpPath = path + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N").Substring(0, 6) + ".tmp";
+                    try
+                    {
+                        File.WriteAllText(tmpPath, json);
+                        File.Move(tmpPath, path, overwrite: true);
+                    }
+                    catch
+                    {
+                        try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+                        throw;
+                    }
+                }
             }
             catch { }
         }
