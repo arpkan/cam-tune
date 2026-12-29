@@ -501,8 +501,33 @@ namespace CamTune
             }
         }
 
+        private void ClearPendingSets(string devicePath, CameraPropertyId? onlyProp = null)
+        {
+            lock (_pendingLock)
+            {
+                if (onlyProp.HasValue)
+                {
+                    if (_pendingSets.TryGetValue(onlyProp.Value, out var entry) &&
+                        string.Equals(entry.DevicePath, devicePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _pendingSets.Remove(onlyProp.Value);
+                    }
+                    return;
+                }
+
+                var toRemove = new List<CameraPropertyId>();
+                foreach (var kv in _pendingSets)
+                {
+                    if (string.Equals(kv.Value.DevicePath, devicePath, StringComparison.OrdinalIgnoreCase))
+                        toRemove.Add(kv.Key);
+                }
+                foreach (var id in toRemove) _pendingSets.Remove(id);
+            }
+        }
+
         private CameraPropertyState? ResetPropertyToDefaultInternal(string devicePath, CameraPropertyId propId)
         {
+            ClearPendingSets(devicePath, propId);
             if (!EnsureFilterBound(devicePath)) return null;
             var desc = FindDescriptor(propId);
             if (desc == null) return null;
@@ -516,6 +541,7 @@ namespace CamTune
 
         private CameraSnapshot? ResetAllToDefaultInternal(string devicePath)
         {
+            ClearPendingSets(devicePath);
             if (!EnsureFilterBound(devicePath)) return null;
 
             foreach (var desc in PropertyOrder)
@@ -530,8 +556,10 @@ namespace CamTune
 
         private CameraSnapshot? ApplyPropertyValuesInternal(string devicePath, Dictionary<string, PresetPropertyValue> values)
         {
+            ClearPendingSets(devicePath);
             if (!EnsureFilterBound(devicePath)) return null;
 
+            var targets = new List<(PropertyDescriptor Desc, int Value, bool IsAuto)>();
             foreach (var desc in PropertyOrder)
             {
                 if (!values.TryGetValue(desc.Id.ToString(), out var saved))
@@ -541,7 +569,37 @@ namespace CamTune
 
                 int clamped = Math.Clamp(saved.Value, state.Min, state.Max);
                 bool auto = saved.IsAuto && state.SupportsAuto;
+
+                // Skip redundant Set calls (e.g. re-setting Auto Exposure/WB when already Auto,
+                // which can make UVC firmware overwrite coupled More-tab registers like Gain/Backlight Comp)
+                bool alreadyMatches = state.IsAuto == auto && (auto || state.Value == clamped);
+                if (alreadyMatches) continue;
+
                 SetPropertyInternal(devicePath, desc.Id, clamped, auto);
+                targets.Add((desc, clamped, auto));
+            }
+
+            // Verification & single retry pass for UVC firmware-coupled controls
+            // (e.g. Pan/Tilt after Zoom, or Gain/BacklightComp/Gamma/Hue after Exposure/WB settles)
+            if (targets.Count > 0)
+            {
+                var mismatched = new List<(PropertyDescriptor Desc, int Value, bool IsAuto)>();
+                foreach (var t in targets)
+                {
+                    var after = ReadPropertyState(t.Desc);
+                    if (after == null) continue;
+                    bool ok = after.IsAuto == t.IsAuto && (t.IsAuto || after.Value == t.Value);
+                    if (!ok) mismatched.Add(t);
+                }
+
+                if (mismatched.Count > 0)
+                {
+                    Thread.Sleep(30);
+                    foreach (var t in mismatched)
+                    {
+                        SetPropertyInternal(devicePath, t.Desc.Id, t.Value, t.IsAuto);
+                    }
+                }
             }
 
             return GetCameraSnapshotInternal(devicePath);

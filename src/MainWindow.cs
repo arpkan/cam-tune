@@ -2513,27 +2513,6 @@ namespace CamTune
                 autoBtn.ToolTip = $"Toggle automatic {prop.Label.ToLowerInvariant()}";
                 ApplyAutoButtonVisual(autoBtn, autoLbl, prop.IsAuto, accentResKey);
 
-                autoBtn.Click += (_, _) =>
-                {
-                    if (_activeCamera == null) return;
-                    bool nextAuto = !prop.IsAuto;
-                    prop.IsAuto = nextAuto;
-                    _activePresetName = null;
-                    RebuildPresetChips();
-
-                    ApplyAutoButtonVisual(autoBtn, autoLbl, nextAuto, accentResKey);
-                    slider.Opacity = nextAuto ? 0.55 : 1.0;
-                    UpdateTabIndicators();
-
-                    _camera.SetPropertyAsync(_activeCamera.DevicePath, prop.Id, prop.Value, nextAuto);
-                    ScheduleSaveLastCameraValues();
-                    if (nextAuto)
-                    {
-                        _autoReadbackTimer.Stop();
-                        _autoReadbackTimer.Start();
-                    }
-                };
-
                 Grid.SetColumn(autoBtn, 3);
                 row.Children.Add(autoBtn);
             }
@@ -2549,21 +2528,48 @@ namespace CamTune
             };
             _rowHandles[prop.Id] = handle;
 
+            if (autoBtn != null && autoLbl != null)
+            {
+                autoBtn.Click += (_, _) =>
+                {
+                    if (_activeCamera == null) return;
+                    var cur = handle.State;
+                    bool nextAuto = !cur.IsAuto;
+                    cur.IsAuto = nextAuto;
+                    SyncPropertyValueIntoActiveSnapshot(cur.Id, cur.Value, nextAuto);
+                    _activePresetName = null;
+                    RebuildPresetChips();
+
+                    ApplyAutoButtonVisual(autoBtn, autoLbl, nextAuto, accentResKey);
+                    slider.Opacity = nextAuto ? 0.55 : 1.0;
+                    UpdateTabIndicators();
+
+                    _camera.SetPropertyAsync(_activeCamera.DevicePath, cur.Id, cur.Value, nextAuto);
+                    ScheduleSaveLastCameraValues();
+                    if (nextAuto)
+                    {
+                        _autoReadbackTimer.Stop();
+                        _autoReadbackTimer.Start();
+                    }
+                };
+            }
+
             // Mouse-wheel stepping on the row (§3.3): steps by Max(step, (max-min)/20), e.Handled = true
             row.PreviewMouseWheel += (_, e) =>
             {
                 if (_activeCamera == null) return;
-                int wheelStep = Math.Max(prop.Step, (prop.Max - prop.Min) / 20);
+                var cur = handle.State;
+                int wheelStep = Math.Max(cur.Step, (cur.Max - cur.Min) / 20);
                 int delta = e.Delta > 0 ? wheelStep : -wheelStep;
-                int target = Math.Clamp(prop.Value + delta, prop.Min, prop.Max);
+                int target = Math.Clamp(cur.Value + delta, cur.Min, cur.Max);
                 if (target != (int)Math.Round(slider.Value))
                 {
                     slider.Value = target;
                 }
-                else if (prop.IsAuto)
+                else if (cur.IsAuto)
                 {
                     // Even if already at edge value, wheel interaction hands off from Auto to Manual
-                    ApplyManualSliderChange(prop, target, slider, valText, autoBtn, autoLbl, accentResKey);
+                    ApplyManualSliderChange(cur, target, slider, valText, autoBtn, autoLbl, accentResKey);
                 }
                 e.Handled = true;
             };
@@ -2571,11 +2577,23 @@ namespace CamTune
             slider.ValueChanged += (_, e) =>
             {
                 if (_updatingUi || _activeCamera == null) return;
-                int newVal = Math.Clamp((int)Math.Round(e.NewValue), prop.Min, prop.Max);
-                ApplyManualSliderChange(prop, newVal, slider, valText, autoBtn, autoLbl, accentResKey);
+                var cur = handle.State;
+                int newVal = Math.Clamp((int)Math.Round(e.NewValue), cur.Min, cur.Max);
+                ApplyManualSliderChange(cur, newVal, slider, valText, autoBtn, autoLbl, accentResKey);
             };
 
             return row;
+        }
+
+        private void SyncPropertyValueIntoActiveSnapshot(CameraPropertyId propId, int value, bool isAuto)
+        {
+            if (_activeSnapshot == null) return;
+            var live = _activeSnapshot.Properties.FirstOrDefault(p => p.Id == propId);
+            if (live != null)
+            {
+                live.Value = value;
+                live.IsAuto = isAuto;
+            }
         }
 
         private void ApplyManualSliderChange(
@@ -2598,6 +2616,7 @@ namespace CamTune
             }
 
             prop.Value = newVal;
+            SyncPropertyValueIntoActiveSnapshot(prop.Id, newVal, isAuto: false);
             valText.Text = FormatValue(prop.Id, newVal);
 
             if (_activePresetName != null)
@@ -2737,9 +2756,10 @@ namespace CamTune
             _updatingUi = true;
             try
             {
-                handle.State.Value = p.Value;
-                handle.State.IsAuto = p.IsAuto;
-                handle.Slider.Value = Math.Clamp(p.Value, handle.State.Min, handle.State.Max);
+                // Rebind handle.State to the live CameraPropertyState inside _activeSnapshot
+                // so subsequent slider/Auto edits always mutate _activeSnapshot rather than an orphaned copy.
+                handle.State = p;
+                handle.Slider.Value = Math.Clamp(p.Value, p.Min, p.Max);
                 handle.Slider.Opacity = p.IsAuto ? 0.55 : 1.0;
                 handle.ValueText.Text = FormatValue(p.Id, p.Value);
                 if (handle.AutoBtn != null && handle.AutoLabel != null)
@@ -2857,6 +2877,7 @@ namespace CamTune
                 string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
             if (preset == null) return;
 
+            _autoReadbackTimer.Stop();
             var updated = _camera.ApplyPreset(_activeCamera.DevicePath, preset);
             if (updated != null)
             {
