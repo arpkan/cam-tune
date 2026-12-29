@@ -41,7 +41,13 @@ namespace CamTune
         private readonly CameraEngine _camera;
         private readonly MediaFoundationPreview _preview;
         private readonly WidgetSettings _settings;
-        private readonly TrayIconManager _tray;
+        private readonly TrayIconManager? _tray;
+        private readonly bool _isEmbeddedHost;
+        private Grid? _embeddedMainHost;
+        private Border? _embeddedSideHost;
+        private Border? _embeddedSettingsHost;
+
+        public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
         private readonly HotkeyManager _hotkeys;
 
         private readonly DispatcherTimer _savePosTimer;
@@ -236,8 +242,11 @@ namespace CamTune
         private const string GeoRefresh = "M19.5,12 A7.5,7.5 0 1,1 17.3,6.7 M19.5,4 L19.5,8.2 L15.3,8.2";
         private const string GeoReset = "M4.5,12 A7.5,7.5 0 1,0 6.7,6.7 M4.5,4 L4.5,8.2 L8.7,8.2";
 
-        public MainWindow()
+        public MainWindow() : this(isEmbeddedHost: false) { }
+
+        internal MainWindow(bool isEmbeddedHost)
         {
+            _isEmbeddedHost = isEmbeddedHost;
             _settings = SettingsManager.Load();
             _widthDip = Math.Clamp(_settings.WidthDip, MinWidthDip, MaxWidthDip);
             _customHeightDip = _settings.CustomHeightDip.HasValue
@@ -248,7 +257,7 @@ namespace CamTune
 
             _camera = new CameraEngine();
             _preview = new MediaFoundationPreview();
-            _tray = new TrayIconManager();
+            _tray = isEmbeddedHost ? null : new TrayIconManager();
             _hotkeys = new HotkeyManager();
 
             _savePosTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
@@ -1898,53 +1907,56 @@ namespace CamTune
                 _previewStatusText.Visibility = Visibility.Visible;
             });
 
-            _tray.ToggleShowRequested += () => Dispatcher.BeginInvoke(ToggleShowHide);
-            _tray.TogglePreviewRequested += () => Dispatcher.BeginInvoke(() =>
+            if (_tray != null)
             {
-                if (!IsVisible) BringToFront();
-                TogglePreview();
-            });
-            _tray.ResetCameraRequested += () => Dispatcher.BeginInvoke(ResetActiveCamera);
-            _tray.ToggleTopmostRequested += () => Dispatcher.BeginInvoke(ToggleTopmost);
-            _tray.ToggleStartupRequested += () => Dispatcher.BeginInvoke(() =>
-            {
-                bool target = !SettingsManager.IsStartWithWindowsEnabled();
-                bool ok = SettingsManager.SetStartWithWindows(target);
-                bool actual = SettingsManager.IsStartWithWindowsEnabled();
-                if (_chkStartup != null)
+                _tray.ToggleShowRequested += () => Dispatcher.BeginInvoke(ToggleShowHide);
+                _tray.TogglePreviewRequested += () => Dispatcher.BeginInvoke(() =>
                 {
-                    _updatingUi = true;
-                    try { _chkStartup.IsChecked = actual; }
-                    finally { _updatingUi = false; }
-                }
-                if (!ok) ShowToast("Could not update Windows startup entry");
-            });
-            _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
-            {
-                _settings.StartMinimized = !_settings.StartMinimized;
-                SettingsManager.Save(_settings);
-                if (_chkStartMin != null)
+                    if (!IsVisible) BringToFront();
+                    TogglePreview();
+                });
+                _tray.ResetCameraRequested += () => Dispatcher.BeginInvoke(ResetActiveCamera);
+                _tray.ToggleTopmostRequested += () => Dispatcher.BeginInvoke(ToggleTopmost);
+                _tray.ToggleStartupRequested += () => Dispatcher.BeginInvoke(() =>
                 {
-                    _updatingUi = true;
-                    try { _chkStartMin.IsChecked = _settings.StartMinimized; }
-                    finally { _updatingUi = false; }
-                }
-            });
-            _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
-            _tray.SelectCameraRequested += path => Dispatcher.BeginInvoke(() => SelectCamera(path));
-            _tray.ApplyPresetRequested += name => Dispatcher.BeginInvoke(() => ApplyPresetByName(name));
-            _tray.ExitRequested += () => Dispatcher.BeginInvoke(QuitApp);
+                    bool target = !SettingsManager.IsStartWithWindowsEnabled();
+                    bool ok = SettingsManager.SetStartWithWindows(target);
+                    bool actual = SettingsManager.IsStartWithWindowsEnabled();
+                    if (_chkStartup != null)
+                    {
+                        _updatingUi = true;
+                        try { _chkStartup.IsChecked = actual; }
+                        finally { _updatingUi = false; }
+                    }
+                    if (!ok) ShowToast("Could not update Windows startup entry");
+                });
+                _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
+                {
+                    _settings.StartMinimized = !_settings.StartMinimized;
+                    SettingsManager.Save(_settings);
+                    if (_chkStartMin != null)
+                    {
+                        _updatingUi = true;
+                        try { _chkStartMin.IsChecked = _settings.StartMinimized; }
+                        finally { _updatingUi = false; }
+                    }
+                });
+                _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
+                _tray.SelectCameraRequested += path => Dispatcher.BeginInvoke(() => SelectCamera(path));
+                _tray.ApplyPresetRequested += name => Dispatcher.BeginInvoke(() => ApplyPresetByName(name));
+                _tray.ExitRequested += () => Dispatcher.BeginInvoke(QuitApp);
 
-            _tray.GetCameras = () => GetVisibleCameras()
-                .Select(c => (c.DevicePath, GetCameraAlias(c), _activeCamera != null && string.Equals(c.DevicePath, _activeCamera.DevicePath, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
-            _tray.GetPresetsForActiveCamera = () => GetPresetsForActiveCamera()
-                .Select(p => (p.Name, string.Equals(_activePresetName, p.Name, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
-            _tray.GetPreviewState = () => _previewOpen;
-            _tray.GetTopmostState = () => Topmost;
-            _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
-            _tray.GetStartMinimizedState = () => _settings.StartMinimized;
+                _tray.GetCameras = () => GetVisibleCameras()
+                    .Select(c => (c.DevicePath, GetCameraAlias(c), _activeCamera != null && string.Equals(c.DevicePath, _activeCamera.DevicePath, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+                _tray.GetPresetsForActiveCamera = () => GetPresetsForActiveCamera()
+                    .Select(p => (p.Name, string.Equals(_activePresetName, p.Name, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+                _tray.GetPreviewState = () => _previewOpen;
+                _tray.GetTopmostState = () => Topmost;
+                _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
+                _tray.GetStartMinimizedState = () => _settings.StartMinimized;
+            }
         }
 
         private void ApplyHotkeys(bool reportConflict)
@@ -3181,15 +3193,23 @@ namespace CamTune
             _previewStatusText.Text = "Starting live preview...";
             _previewStatusText.Visibility = Visibility.Visible;
             _previewResText.Text = "LIVE";
-            _tray.SetPreviewActive(true);
+            _tray?.SetPreviewActive(true);
             _preview.Start(_activeCamera.DevicePath, _activeCamera.FriendlyName);
+            if (_isEmbeddedHost)
+            {
+                EmbeddedBadgeChanged?.Invoke(1, "LIVE", $"Live preview active ({GetCameraAlias(_activeCamera)})", false);
+            }
         }
 
         private void StopPreviewInternal()
         {
             _previewOpen = false;
             _preview.Stop();
-            _tray.SetPreviewActive(false);
+            _tray?.SetPreviewActive(false);
+            if (_isEmbeddedHost)
+            {
+                EmbeddedBadgeChanged?.Invoke(_activeCamera != null ? 1 : 0, null, _activeCamera != null ? GetCameraAlias(_activeCamera) : "No camera", false);
+            }
             if (_previewDrawerHost != null) _previewDrawerHost.Visibility = Visibility.Collapsed;
             if (_shellGapCol != null) _shellGapCol.Width = new GridLength(0);
             if (_controlsCardHost != null) Grid.SetColumn(_controlsCardHost, 0);
@@ -4513,6 +4533,101 @@ namespace CamTune
             _pendingPresetUndo = null;
         }
 
+        public void RequestGracefulExit() => QuitApp();
+
+        internal FrameworkElement DetachEmbeddedMainView()
+        {
+            if (_embeddedMainHost != null) return _embeddedMainHost;
+
+            if (_mainView.Parent is Panel p1) p1.Children.Remove(_mainView);
+            if (_presetPopoverScrim.Parent is Panel p2) p2.Children.Remove(_presetPopoverScrim);
+            if (_presetPopover.Parent is Panel p3) p3.Children.Remove(_presetPopover);
+            if (_toastBorder.Parent is Panel p4) p4.Children.Remove(_toastBorder);
+
+            var scroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                PanningMode = PanningMode.VerticalOnly,
+                Content = _mainView
+            };
+
+            _embeddedMainHost = new Grid();
+            System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
+            _embeddedMainHost.Children.Add(scroll);
+            _embeddedMainHost.Children.Add(_presetPopoverScrim);
+            _embeddedMainHost.Children.Add(_presetPopover);
+            _embeddedMainHost.Children.Add(_toastBorder);
+            ThemePalette.ApplyToResources(_embeddedMainHost.Resources, _isLightTheme);
+            return _embeddedMainHost;
+        }
+
+        internal FrameworkElement DetachEmbeddedSideDrawerView()
+        {
+            if (_embeddedSideHost != null) return _embeddedSideHost;
+
+            if (_previewDrawer.Child is UIElement child)
+            {
+                _previewDrawer.Child = null;
+                _embeddedSideHost = new Border
+                {
+                    MinHeight = 320,
+                    Child = child
+                };
+            }
+            else
+            {
+                _embeddedSideHost = new Border { MinHeight = 320, Child = _previewViewport };
+            }
+
+            ThemePalette.ApplyToResources(_embeddedSideHost.Resources, _isLightTheme);
+            _embeddedSideHost.IsVisibleChanged += (_, e) =>
+            {
+                if (e.NewValue is bool visible)
+                {
+                    if (visible)
+                    {
+                        _previewOpen = true;
+                        StartPreviewForActiveCamera();
+                    }
+                    else
+                    {
+                        StopPreviewInternal();
+                    }
+                }
+            };
+            return _embeddedSideHost;
+        }
+
+        internal FrameworkElement DetachEmbeddedSettingsView()
+        {
+            if (_embeddedSettingsHost != null) return _embeddedSettingsHost;
+
+            if (_settingsScroll.Content != null) _settingsScroll.Content = null;
+            _settingsView.Visibility = Visibility.Visible;
+
+            _embeddedSettingsHost = new Border { Child = _settingsView };
+            ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
+            return _embeddedSettingsHost;
+        }
+
+        internal void ApplyEmbeddedTheme(bool isLight)
+        {
+            _isLightTheme = isLight;
+            ThemePalette.ApplyToResources(Resources, isLight);
+            if (_embeddedMainHost != null) ThemePalette.ApplyToResources(_embeddedMainHost.Resources, isLight);
+            if (_embeddedSideHost != null) ThemePalette.ApplyToResources(_embeddedSideHost.Resources, isLight);
+            if (_embeddedSettingsHost != null) ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, isLight);
+            ApplyThemeVisuals();
+        }
+
+        internal void DisposeEmbeddedHost()
+        {
+            _allowClose = true;
+            Cleanup();
+            try { Close(); } catch { }
+        }
+
         private void QuitApp()
         {
             _allowClose = true;
@@ -4542,7 +4657,7 @@ namespace CamTune
             _hotkeys.Dispose();
             _preview.Dispose();
             _camera.Dispose();
-            _tray.Dispose();
+            _tray?.Dispose();
         }
 
         private IntPtr WindowWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

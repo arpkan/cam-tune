@@ -17,8 +17,12 @@ namespace CamTune
             PropertyNameCaseInsensitive = true
         };
 
+        public static string? OverrideDataDir { get; set; }
+
         private static string PortableDir =>
-            Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+            !string.IsNullOrWhiteSpace(OverrideDataDir)
+                ? OverrideDataDir!
+                : (Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory);
 
         public static string ActiveSettingsPath => Path.Combine(PortableDir, "camtune-settings.json");
 

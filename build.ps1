@@ -49,3 +49,18 @@ foreach ($rid in $targets) {
         Write-Host "Updated local executable:    $localExe"
     }
 }
+
+# Build SnapDeck native plugin module (CamTune.Module.dll)
+$moduleProj = Join-Path $PSScriptRoot "CamTune.Module.csproj"
+if (Test-Path $moduleProj) {
+    Write-Host "Building SnapDeck module CamTune.Module.dll ..."
+    $modOut = Join-Path $PSScriptRoot "bin\module-release"
+    & $dotnet build $moduleProj -c Release -o $modOut
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet build (CamTune.Module) failed with exit code $LASTEXITCODE"
+    }
+    $builtMod = Join-Path $modOut "CamTune.Module.dll"
+    $distMod = Join-Path $distDir "CamTune.Module.dll"
+    Copy-Item $builtMod $distMod -Force
+    Write-Host "Built SnapDeck module:       $distMod"
+}

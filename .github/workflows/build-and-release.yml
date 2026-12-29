@@ -30,7 +30,7 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          Get-FileHash dist\CamTune-win-arm64.exe, dist\CamTune-win-x64.exe -Algorithm SHA256 |
+          Get-FileHash dist\CamTune-win-arm64.exe, dist\CamTune-win-x64.exe, dist\CamTune.Module.dll -Algorithm SHA256 |
             ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
             Set-Content dist\SHA256SUMS.txt -Encoding ASCII
 
@@ -41,6 +41,7 @@ jobs:
           path: |
             dist/CamTune-win-arm64.exe
             dist/CamTune-win-x64.exe
+            dist/CamTune.Module.dll
             dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -51,4 +52,5 @@ jobs:
           files: |
             dist/CamTune-win-arm64.exe
             dist/CamTune-win-x64.exe
+            dist/CamTune.Module.dll
             dist/SHA256SUMS.txt

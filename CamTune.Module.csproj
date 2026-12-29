@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>CamTune.Module</AssemblyName>
+    <RootNamespace>CamTune</RootNamespace>
+    <Version>2.5.0</Version>
+    <Description>SnapDeck native widget module for CamTune (live webcam tuning, presets, and sidecar preview).</Description>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="SnapDeck.Contracts\SnapDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <Compile Include="src\**\*.cs" Exclude="src\App.cs" />
+    <Compile Include="module\**\*.cs" />
+    <EmbeddedResource Include="assets\camtune.ico" LogicalName="CamTune.assets.camtune.ico" />
+    <EmbeddedResource Include="assets\camtune-live.ico" LogicalName="CamTune.assets.camtune-live.ico" />
+    <EmbeddedResource Include="assets\camtune.png" LogicalName="CamTune.assets.camtune.png" />
+  </ItemGroup>
+</Project>
