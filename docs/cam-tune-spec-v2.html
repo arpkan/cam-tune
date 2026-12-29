@@ -675,7 +675,7 @@
         <tbody>
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, and <code>--diagnose</code> hardware self-test.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>Enums &amp; DTOs: <code>CameraPropertyId</code>, <code>PropertySection</code>, <code>CameraPropertyState</code>, <code>CameraDeviceInfo</code>, <code>CameraSnapshot</code>, <code>CameraPreset</code>, <code>WidgetSettings</code>.</td></tr>
-          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in collision-free <code>camtune-settings.json</code> next to <code>CamTune.exe</code> (with one-time safe migration from legacy portable <code>settings.json</code>—verified to belong to CamTune—plus fallback to <code>%APPDATA%\CamTune\camtune-settings.json</code> if read-only, and backward-compatible migration of legacy <code>UiScalePercent</code> into <code>MonitorScalePercent</code>) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Pure portable atomic JSON persistence in collision-free <code>camtune-settings.json</code> directly beside <code>CamTune.exe</code> (plus backward-compatible normalization of legacy <code>UiScalePercent</code> into <code>MonitorScalePercent</code>) + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>AudioRoute-unified Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> reader, dynamic resource binder, and <code>GenerateDefaultAlias()</code> camera name shortener.</td></tr>
           <tr><td><code>src/DirectShowInterop.cs</code></td><td>Zero-dependency COM interface definitions (<code>ICreateDevEnum</code>, <code>IPropertyBag</code>, <code>IAMCameraControl</code>, <code>IAMVideoProcAmp</code>).</td></tr>
           <tr><td><code>src/CameraEngine.cs</code></td><td>Dedicated MTA DirectShow worker thread with cached active filter, coalesced async slider property writes, single/full default reset, and preset application.</td></tr>
@@ -766,9 +766,8 @@
             <td>
               Standardized portable config filename across the 5-app SnapDeck suite (§2, §3, §4, §7.2, §7.3): renamed
               <code>settings.json</code> to collision-free <strong><code>camtune-settings.json</code></strong>
-              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) with automatic
-              one-time safe migration from legacy portable <code>settings.json</code> (only when verified to belong to
-              CamTune so sibling apps in a shared folder never collide).
+              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) in pure portable
+              mode directly beside <code>CamTune.exe</code> (no <code>%APPDATA%</code> fallback or legacy migration).
             </td>
           </tr>
           <tr>
