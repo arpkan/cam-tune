@@ -49,6 +49,8 @@ namespace CamTune
 
         public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
         public event Action? EmbeddedCloseSettingsRequested;
+        public event Action? EmbeddedSideDrawerToggleRequested;
+        public event Action<string, string?, Action?, int>? EmbeddedToastRequested;
         private readonly HotkeyManager _hotkeys;
 
         private readonly DispatcherTimer _savePosTimer;
@@ -1502,64 +1504,67 @@ namespace CamTune
             };
             genStack.Children.Add(_chkMirror);
 
-            genStack.Children.Add(CreateHairlineDivider());
-
-            _chkStartup = CreateFluentToggleSwitch(
-                CreateToggleLabelStack("Start with Windows", null),
-                SettingsManager.IsStartWithWindowsEnabled(),
-                "BrushAccent");
-            _chkStartup.Margin = new Thickness(0, 6, 0, 6);
-            _chkStartup.Click += (_, _) =>
+            if (!_isEmbeddedHost)
             {
-                if (_updatingUi) return;
-                bool desired = _chkStartup.IsChecked == true;
-                bool ok = SettingsManager.SetStartWithWindows(desired);
-                bool actual = SettingsManager.IsStartWithWindowsEnabled();
-                _updatingUi = true;
-                try { _chkStartup.IsChecked = actual; }
-                finally { _updatingUi = false; }
-                if (!ok)
-                    ShowToast("Could not update Windows startup entry");
-                else
-                    ShowToast(actual ? "Start with Windows enabled" : "Start with Windows disabled");
-            };
-            genStack.Children.Add(_chkStartup);
+                genStack.Children.Add(CreateHairlineDivider());
 
-            genStack.Children.Add(CreateHairlineDivider());
-
-            _chkStartMin = CreateFluentToggleSwitch(
-                CreateToggleLabelStack("Start Minimized to Tray", "Start hidden in tray; otherwise remember last state"),
-                _settings.StartMinimized,
-                "BrushAccent");
-            _chkStartMin.Margin = new Thickness(0, 6, 0, 6);
-            _chkStartMin.Click += (_, _) =>
-            {
-                if (_updatingUi) return;
-                _settings.StartMinimized = _chkStartMin.IsChecked == true;
-                SettingsManager.Save(_settings);
-                ShowToast(_settings.StartMinimized ? "Start minimized enabled" : "Start minimized disabled (remembers last state)");
-            };
-            genStack.Children.Add(_chkStartMin);
-
-            genStack.Children.Add(CreateHairlineDivider());
-
-            _chkHotkeys = CreateFluentToggleSwitch(
-                CreateToggleLabelStack("Global Hotkey", "Ctrl+Alt+N to show / hide"),
-                _settings.HotkeysEnabled,
-                "BrushAccent");
-            _chkHotkeys.Margin = new Thickness(0, 6, 0, 2);
-            _chkHotkeys.Click += (_, _) =>
-            {
-                if (_updatingUi) return;
-                _settings.HotkeysEnabled = _chkHotkeys.IsChecked == true;
-                SettingsManager.Save(_settings);
-                ApplyHotkeys(reportConflict: true);
-                if (!_settings.HotkeysEnabled)
+                _chkStartup = CreateFluentToggleSwitch(
+                    CreateToggleLabelStack("Start with Windows", null),
+                    SettingsManager.IsStartWithWindowsEnabled(),
+                    "BrushAccent");
+                _chkStartup.Margin = new Thickness(0, 6, 0, 6);
+                _chkStartup.Click += (_, _) =>
                 {
-                    ShowToast("Global hotkey disabled");
-                }
-            };
-            genStack.Children.Add(_chkHotkeys);
+                    if (_updatingUi) return;
+                    bool desired = _chkStartup.IsChecked == true;
+                    bool ok = SettingsManager.SetStartWithWindows(desired);
+                    bool actual = SettingsManager.IsStartWithWindowsEnabled();
+                    _updatingUi = true;
+                    try { _chkStartup.IsChecked = actual; }
+                    finally { _updatingUi = false; }
+                    if (!ok)
+                        ShowToast("Could not update Windows startup entry");
+                    else
+                        ShowToast(actual ? "Start with Windows enabled" : "Start with Windows disabled");
+                };
+                genStack.Children.Add(_chkStartup);
+
+                genStack.Children.Add(CreateHairlineDivider());
+
+                _chkStartMin = CreateFluentToggleSwitch(
+                    CreateToggleLabelStack("Start Minimized to Tray", "Start hidden in tray; otherwise remember last state"),
+                    _settings.StartMinimized,
+                    "BrushAccent");
+                _chkStartMin.Margin = new Thickness(0, 6, 0, 6);
+                _chkStartMin.Click += (_, _) =>
+                {
+                    if (_updatingUi) return;
+                    _settings.StartMinimized = _chkStartMin.IsChecked == true;
+                    SettingsManager.Save(_settings);
+                    ShowToast(_settings.StartMinimized ? "Start minimized enabled" : "Start minimized disabled (remembers last state)");
+                };
+                genStack.Children.Add(_chkStartMin);
+
+                genStack.Children.Add(CreateHairlineDivider());
+
+                _chkHotkeys = CreateFluentToggleSwitch(
+                    CreateToggleLabelStack("Global Hotkey", "Ctrl+Alt+N to show / hide"),
+                    _settings.HotkeysEnabled,
+                    "BrushAccent");
+                _chkHotkeys.Margin = new Thickness(0, 6, 0, 2);
+                _chkHotkeys.Click += (_, _) =>
+                {
+                    if (_updatingUi) return;
+                    _settings.HotkeysEnabled = _chkHotkeys.IsChecked == true;
+                    SettingsManager.Save(_settings);
+                    ApplyHotkeys(reportConflict: true);
+                    if (!_settings.HotkeysEnabled)
+                    {
+                        ShowToast("Global hotkey disabled");
+                    }
+                };
+                genStack.Children.Add(_chkHotkeys);
+            }
 
             genGroup.Child = genStack;
             stack.Children.Add(genGroup);
@@ -1672,7 +1677,7 @@ namespace CamTune
             }
             scaleStack.Children.Add(scalePresetsGrid);
             scaleGroup.Child = scaleStack;
-            stack.Children.Add(scaleGroup);
+            if (!_isEmbeddedHost) stack.Children.Add(scaleGroup);
 
             // 5. Appearance (Theme Sync) Card
             var themeGroup = CreateSettingsGroupCard();
@@ -1718,24 +1723,12 @@ namespace CamTune
             }
             themeStack.Children.Add(themeGrid);
             themeGroup.Child = themeStack;
-            stack.Children.Add(themeGroup);
+            if (!_isEmbeddedHost) stack.Children.Add(themeGroup);
 
-            // 6. Utility Footer Row: Reset Size | Win Camera | Quit App
-            var footerGrid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 2, 0, 0) };
-
-            var resetSizeLbl = new TextBlock { Text = "Reset Size", FontFamily = UiFont, FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center };
-            BindRes(resetSizeLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
-            var resetSizeBtn = CreateRoundedButton(resetSizeLbl, cornerRadius: 7, padding: new Thickness(6, 5.5, 6, 5.5));
-            resetSizeBtn.Margin = new Thickness(0, 0, 5, 0);
-            resetSizeBtn.ToolTip = "Reset Position & Size (380 px × Auto-fit)";
-            BindRes(resetSizeBtn, Control.BackgroundProperty, "BrushControlBg");
-            BindRes(resetSizeBtn, Control.BorderBrushProperty, "BrushSectionBorder");
-            resetSizeBtn.Click += (_, _) => ResetPositionAndSize(showToast: true);
-
+            // 6. Utility Footer Row
             var winCamLbl = new TextBlock { Text = "Win Camera", FontFamily = UiFont, FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center };
             BindRes(winCamLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
             var winCamBtn = CreateRoundedButton(winCamLbl, cornerRadius: 7, padding: new Thickness(6, 5.5, 6, 5.5));
-            winCamBtn.Margin = new Thickness(0, 0, 5, 0);
             winCamBtn.ToolTip = "Open Windows Camera Settings (ms-settings:camera)";
             BindRes(winCamBtn, Control.BackgroundProperty, "BrushControlBg");
             BindRes(winCamBtn, Control.BorderBrushProperty, "BrushSectionBorder");
@@ -1745,17 +1738,49 @@ namespace CamTune
                 catch { ShowToast("Could not open Windows Camera Settings"); }
             };
 
-            var quitLbl = new TextBlock { Text = "Quit App", FontFamily = UiFont, FontSize = 11.5, FontWeight = FontWeights.Medium, HorizontalAlignment = HorizontalAlignment.Center };
-            BindRes(quitLbl, TextBlock.ForegroundProperty, "BrushError");
-            var quitBtn = CreateRoundedButton(quitLbl, cornerRadius: 7, padding: new Thickness(6, 5.5, 6, 5.5));
-            BindRes(quitBtn, Control.BackgroundProperty, "BrushControlBg");
-            BindRes(quitBtn, Control.BorderBrushProperty, "BrushSectionBorder");
-            quitBtn.Click += (_, _) => QuitApp();
+            if (!_isEmbeddedHost)
+            {
+                var footerGrid = new UniformGrid { Columns = 3, Margin = new Thickness(0, 2, 0, 0) };
 
-            footerGrid.Children.Add(resetSizeBtn);
-            footerGrid.Children.Add(winCamBtn);
-            footerGrid.Children.Add(quitBtn);
-            stack.Children.Add(footerGrid);
+                var resetSizeLbl = new TextBlock { Text = "Reset Size", FontFamily = UiFont, FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center };
+                BindRes(resetSizeLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
+                var resetSizeBtn = CreateRoundedButton(resetSizeLbl, cornerRadius: 7, padding: new Thickness(6, 5.5, 6, 5.5));
+                resetSizeBtn.Margin = new Thickness(0, 0, 5, 0);
+                resetSizeBtn.ToolTip = "Reset Position & Size (380 px × Auto-fit)";
+                BindRes(resetSizeBtn, Control.BackgroundProperty, "BrushControlBg");
+                BindRes(resetSizeBtn, Control.BorderBrushProperty, "BrushSectionBorder");
+                resetSizeBtn.Click += (_, _) => ResetPositionAndSize(showToast: true);
+
+                winCamBtn.Margin = new Thickness(0, 0, 5, 0);
+
+                var quitLbl = new TextBlock { Text = "Quit App", FontFamily = UiFont, FontSize = 11.5, FontWeight = FontWeights.Medium, HorizontalAlignment = HorizontalAlignment.Center };
+                BindRes(quitLbl, TextBlock.ForegroundProperty, "BrushError");
+                var quitBtn = CreateRoundedButton(quitLbl, cornerRadius: 7, padding: new Thickness(6, 5.5, 6, 5.5));
+                BindRes(quitBtn, Control.BackgroundProperty, "BrushControlBg");
+                BindRes(quitBtn, Control.BorderBrushProperty, "BrushSectionBorder");
+                quitBtn.Click += (_, _) => QuitApp();
+
+                footerGrid.Children.Add(resetSizeBtn);
+                footerGrid.Children.Add(winCamBtn);
+                footerGrid.Children.Add(quitBtn);
+                stack.Children.Add(footerGrid);
+            }
+            else
+            {
+                winCamBtn.Margin = new Thickness(0, 2, 0, 6);
+                stack.Children.Add(winCamBtn);
+
+                var hostNote = new TextBlock
+                {
+                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in SnapDeck Settings.",
+                    FontFamily = UiFont,
+                    FontSize = 10.5,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(2, 2, 2, 0)
+                };
+                BindRes(hostNote, TextBlock.ForegroundProperty, "BrushTextSecondary");
+                stack.Children.Add(hostNote);
+            }
 
             card.Child = stack;
             return card;
@@ -3018,6 +3043,11 @@ namespace CamTune
 
         private void TogglePreview()
         {
+            if (_isEmbeddedHost)
+            {
+                EmbeddedSideDrawerToggleRequested?.Invoke();
+                return;
+            }
             if (_previewOpen)
             {
                 StopPreviewAnchored();
@@ -4520,6 +4550,16 @@ namespace CamTune
 
         private void ShowToast(string message, bool canUndo = false)
         {
+            if (_isEmbeddedHost && EmbeddedToastRequested != null)
+            {
+                Action? undoCb = canUndo ? UndoDeletePreset : null;
+                EmbeddedToastRequested.Invoke(
+                    message,
+                    canUndo ? "Undo" : null,
+                    undoCb,
+                    canUndo ? 4500 : 2300);
+                return;
+            }
             if (_toastBorder == null || _toastText == null) return;
             _toastText.Text = message;
             _toastUndoBtn.Visibility = canUndo ? Visibility.Visible : Visibility.Collapsed;
@@ -4559,7 +4599,7 @@ namespace CamTune
                 Content = _mainView
             };
 
-            _embeddedMainHost = new Grid { LayoutTransform = _uiScale };
+            _embeddedMainHost = new Grid();
             System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
             _embeddedMainHost.Children.Add(scroll);
             _embeddedMainHost.Children.Add(_presetPopoverScrim);
@@ -4579,13 +4619,12 @@ namespace CamTune
                 _embeddedSideHost = new Border
                 {
                     MinHeight = 320,
-                    LayoutTransform = _uiScale,
                     Child = child
                 };
             }
             else
             {
-                _embeddedSideHost = new Border { MinHeight = 320, LayoutTransform = _uiScale, Child = _previewViewport };
+                _embeddedSideHost = new Border { MinHeight = 320, Child = _previewViewport };
             }
 
             ThemePalette.ApplyToResources(_embeddedSideHost.Resources, _isLightTheme);
@@ -4614,9 +4653,8 @@ namespace CamTune
             if (_settingsScroll.Content != null) _settingsScroll.Content = null;
             _settingsView.Visibility = Visibility.Visible;
             RebuildSettingsCameraList();
-            UpdateScaleUi();
 
-            _embeddedSettingsHost = new Border { Child = _settingsView, LayoutTransform = _uiScale };
+            _embeddedSettingsHost = new Border { Child = _settingsView };
             ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
             return _embeddedSettingsHost;
         }
