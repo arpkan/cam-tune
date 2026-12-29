@@ -16,7 +16,7 @@ namespace CamTune
         public int ContractApiVersion => SnapContractVersion.Current;
         public string Id => "camtune";
         public string DisplayName => "CamTune";
-        public string Version => "2.5.0";
+        public string Version => "2.5.1";
         public string DefaultHotkey => "Ctrl+Alt+N";
         public string AccentColorHex => "#6EE7B7";
         public bool SupportsSideDrawer => true;
@@ -65,6 +65,7 @@ namespace CamTune
                     HasAlert = hasAlert
                 });
             };
+            _hostWindow.EmbeddedCloseSettingsRequested += () => host.RequestSettingsToggle();
             _hostWindow.ApplyEmbeddedTheme(host.IsLightTheme);
         }
 

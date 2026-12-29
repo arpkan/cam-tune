@@ -48,6 +48,7 @@ namespace CamTune
         private Border? _embeddedSettingsHost;
 
         public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
+        public event Action? EmbeddedCloseSettingsRequested;
         private readonly HotkeyManager _hotkeys;
 
         private readonly DispatcherTimer _savePosTimer;
@@ -3332,6 +3333,12 @@ namespace CamTune
         private void ToggleSettings()
         {
             ClosePresetPopover();
+            if (_isEmbeddedHost)
+            {
+                FlushPendingAliasSave(rebuildMainChips: true);
+                EmbeddedCloseSettingsRequested?.Invoke();
+                return;
+            }
             _settingsOpen = !_settingsOpen;
             if (_settingsOpen)
             {
@@ -4552,7 +4559,7 @@ namespace CamTune
                 Content = _mainView
             };
 
-            _embeddedMainHost = new Grid();
+            _embeddedMainHost = new Grid { LayoutTransform = _uiScale };
             System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
             _embeddedMainHost.Children.Add(scroll);
             _embeddedMainHost.Children.Add(_presetPopoverScrim);
@@ -4572,12 +4579,13 @@ namespace CamTune
                 _embeddedSideHost = new Border
                 {
                     MinHeight = 320,
+                    LayoutTransform = _uiScale,
                     Child = child
                 };
             }
             else
             {
-                _embeddedSideHost = new Border { MinHeight = 320, Child = _previewViewport };
+                _embeddedSideHost = new Border { MinHeight = 320, LayoutTransform = _uiScale, Child = _previewViewport };
             }
 
             ThemePalette.ApplyToResources(_embeddedSideHost.Resources, _isLightTheme);
@@ -4605,8 +4613,10 @@ namespace CamTune
 
             if (_settingsScroll.Content != null) _settingsScroll.Content = null;
             _settingsView.Visibility = Visibility.Visible;
+            RebuildSettingsCameraList();
+            UpdateScaleUi();
 
-            _embeddedSettingsHost = new Border { Child = _settingsView };
+            _embeddedSettingsHost = new Border { Child = _settingsView, LayoutTransform = _uiScale };
             ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
             return _embeddedSettingsHost;
         }
