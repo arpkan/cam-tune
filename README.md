@@ -109,6 +109,9 @@ Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windo
 .\build.ps1 -Arch x64
 ```
 
+### Option 3: Run It Inside SnapDeck
+[**SnapDeck**](https://github.com/arpkan/snap-deck) hosts the whole suite in one edge rail and drawer. Click **`+`** on its rail and install CamTune from the Module Catalog, or drop `CamTune.Module.dll` from the [latest release](https://github.com/arpkan/cam-tune/releases/latest) into SnapDeck's `modules\` folder.
+
 > **Quick Controls:** Press **`Ctrl+Alt+N`** anywhere to show/hide CamTune, **`Ctrl +` / `Ctrl -` / `Ctrl 0`** to scale per monitor, **scroll wheel** over any slider to step values, **double-click** any property label to reset that single control, or run `CamTune.exe --diagnose` for a DirectShow + Media Foundation hardware self-test.
 
 ---
@@ -118,6 +121,8 @@ Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windo
 ```text
 cam-tune/
 ├── CamTune.csproj                          # .NET 8 WPF multi-RID project (win-arm64; win-x64)
+├── CamTune.Module.csproj                  # Same source, built as a SnapDeck module
+├── module/                                # CamTuneSnapModule.cs: adapter for SnapDeck
 ├── build.ps1                               # Native ARM64 / x64 single-file build script
 ├── .github/workflows/build-and-release.yml # Automated CI build & GitHub Release + SHA-256 sums
 ├── assets/                                 # Fluent Layered Glass app/tray icons & preview screenshots
@@ -133,13 +138,15 @@ cam-tune/
 │   ├── ThemePalette.cs                     # AudioRoute-unified Dark/Light palettes & alias shortener
 │   └── TrayIconManager.cs                  # Dual-state live-badge tray icon & quick context menu
 └── docs/
-    ├── cam-tune-spec-v2.html               # Full architecture & UX specification (v2.3)
-    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype (v2.2)
+    ├── cam-tune-spec-v2.html               # Full architecture & UX specification
+    └── cam-tune-ui-v2.html                 # Interactive browser-based UI prototype
 ```
 
 ### Companion Apps
+- [**SnapDeck**](https://github.com/arpkan/snap-deck) (`Ctrl+Alt+D`) — Host app that shows all four widgets together in one edge rail and drawer, with pop-out windows and saved dashboard layouts.
 - [**AudioRoute**](https://github.com/arpkan/audio-route) — Sibling Windows 11 floating widget for 1-tap system audio switching and isolated per-app speaker & mic routing, sharing the same Fluent design system and multi-monitor engine.
 - [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, side-docked Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+- [**TimePulse**](https://github.com/arpkan/time-pulse) (`Ctrl+Alt+T`) — Sibling floating widget with 3 world clocks, live weather, and a color-scaled visual timer.
 
 ---
 
