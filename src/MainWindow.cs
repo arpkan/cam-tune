@@ -126,6 +126,7 @@ namespace CamTune
         private Ellipse _statusDot = null!;
         private Button _livePill = null!;
         private Button _previewBtn = null!;
+        private Button? _embeddedPreviewBtn;
         private Path _previewBtnIcon = null!;
         private Button _pinBtn = null!;
         private Path _pinBtnIcon = null!;
@@ -933,10 +934,26 @@ namespace CamTune
             row1.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var camIcon = CreateVectorIcon(GeoCamera, 14, "BrushAccent", strokeWidth: 1.85);
-            camIcon.Margin = new Thickness(1, 0, 6, 0);
-            camIcon.ToolTip = "Active Camera";
-            Grid.SetColumn(camIcon, 0);
-            row1.Children.Add(camIcon);
+            if (_isEmbeddedHost)
+            {
+                // SnapDeck does not show CamTune's header, so this icon is the Live Preview button there
+                _embeddedPreviewBtn = CreateRoundedButton(camIcon, cornerRadius: 6, padding: new Thickness(0));
+                _embeddedPreviewBtn.Width = 26;
+                _embeddedPreviewBtn.Height = 24;
+                _embeddedPreviewBtn.Margin = new Thickness(0, 0, 6, 0);
+                _embeddedPreviewBtn.VerticalAlignment = VerticalAlignment.Center;
+                _embeddedPreviewBtn.Click += (_, _) => TogglePreview();
+                Grid.SetColumn(_embeddedPreviewBtn, 0);
+                row1.Children.Add(_embeddedPreviewBtn);
+                UpdateEmbeddedPreviewButton();
+            }
+            else
+            {
+                camIcon.Margin = new Thickness(1, 0, 6, 0);
+                camIcon.ToolTip = "Active Camera";
+                Grid.SetColumn(camIcon, 0);
+                row1.Children.Add(camIcon);
+            }
 
             _cameraChipsPanel = new WrapPanel
             {
@@ -3220,7 +3237,12 @@ namespace CamTune
 
         private void StartPreviewForActiveCamera()
         {
-            if (_activeCamera == null) return;
+            if (_activeCamera == null)
+            {
+                _previewStatusText.Text = "No webcam selected";
+                _previewStatusText.Visibility = Visibility.Visible;
+                return;
+            }
             _previewImage.Source = null;
             _previewBitmap = null;
             _previewCamBadgeText.Text = GetCameraAlias(_activeCamera);
@@ -4319,6 +4341,16 @@ namespace CamTune
                 _livePill.Visibility = _previewOpen ? Visibility.Visible : Visibility.Collapsed;
         }
 
+        private void UpdateEmbeddedPreviewButton()
+        {
+            if (_embeddedPreviewBtn == null) return;
+            BindRes(_embeddedPreviewBtn, Control.BackgroundProperty, _previewOpen ? "BrushAccentBg" : "BrushControlBg");
+            BindRes(_embeddedPreviewBtn, Control.BorderBrushProperty, _previewOpen ? "BrushAccent" : "BrushSectionBorder");
+            string tip = _previewOpen ? "Close live video" : "Show live video";
+            _embeddedPreviewBtn.ToolTip = tip;
+            System.Windows.Automation.AutomationProperties.SetName(_embeddedPreviewBtn, tip);
+        }
+
         private static void ApplyHeaderToggleStyle(Button? btn, Path? icon, bool active)
         {
             if (btn == null || icon == null) return;
@@ -4644,6 +4676,7 @@ namespace CamTune
                     {
                         StopPreviewInternal();
                     }
+                    UpdateEmbeddedPreviewButton();
                 }
             };
             return _embeddedSideHost;
