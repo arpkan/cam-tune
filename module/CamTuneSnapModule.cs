@@ -16,7 +16,7 @@ namespace CamTune
         public int ContractApiVersion => SnapContractVersion.Current;
         public string Id => "camtune";
         public string DisplayName => "CamTune";
-        public string Version => "2.5.2";
+        public string Version => "2.6.0";
         public string DefaultHotkey => "Ctrl+Alt+N";
         public string AccentColorHex => "#6EE7B7";
         public bool SupportsSideDrawer => true;
@@ -82,6 +82,8 @@ namespace CamTune
         public FrameworkElement? CreateSettingsView() => _hostWindow?.DetachEmbeddedSettingsView();
 
         public void ApplyTheme(bool isLight) => _hostWindow?.ApplyEmbeddedTheme(isLight);
+
+        public void SetCompactMode(bool isCompact) => _hostWindow?.SetEmbeddedCompactMode(isCompact);
 
         public void OnHeaderPillClicked() => _host?.RequestSideDrawerToggle();
 

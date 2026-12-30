@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>CamTune.Module</AssemblyName>
     <RootNamespace>CamTune</RootNamespace>
-    <Version>2.5.2</Version>
+    <Version>2.6.0</Version>
     <Description>SnapDeck native widget module for CamTune (live webcam tuning, presets, and sidecar preview).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

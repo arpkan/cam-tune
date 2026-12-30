@@ -147,6 +147,9 @@ namespace CamTune
         private TextBlock _presetNamePlaceholder = null!;
 
         // Tabbed Tuning Card
+        private Border _topCard = null!;
+        private Border _tuningCard = null!;
+        private bool _embeddedCompactMode;
         private readonly Dictionary<string, (Button Btn, TextBlock Label, Ellipse Dot)> _tabButtons =
             new Dictionary<string, (Button, TextBlock, Ellipse)>(StringComparer.OrdinalIgnoreCase);
         private ScrollViewer _tuningScroll = null!;
@@ -897,14 +900,14 @@ namespace CamTune
             grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             // 1. Unified 2-Row Top Card (Cameras + Presets) (§3.2)
-            var topCard = BuildUnifiedTopCard();
-            Grid.SetRow(topCard, 0);
-            grid.Children.Add(topCard);
+            _topCard = BuildUnifiedTopCard();
+            Grid.SetRow(_topCard, 0);
+            grid.Children.Add(_topCard);
 
             // 2. Compact Zero-Jump Tabbed Tuning Card (§3.3)
-            var tuningCard = BuildTabbedTuningCard();
-            Grid.SetRow(tuningCard, 1);
-            grid.Children.Add(tuningCard);
+            _tuningCard = BuildTabbedTuningCard();
+            Grid.SetRow(_tuningCard, 1);
+            grid.Children.Add(_tuningCard);
 
             return grid;
         }
@@ -4667,6 +4670,16 @@ namespace CamTune
             if (_embeddedSideHost != null) ThemePalette.ApplyToResources(_embeddedSideHost.Resources, isLight);
             if (_embeddedSettingsHost != null) ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, isLight);
             ApplyThemeVisuals();
+        }
+
+        internal void SetEmbeddedCompactMode(bool isCompact)
+        {
+            if (!_isEmbeddedHost) return;
+            _embeddedCompactMode = isCompact;
+            if (_tuningCard != null)
+                _tuningCard.Visibility = isCompact ? Visibility.Collapsed : Visibility.Visible;
+            if (_topCard != null)
+                _topCard.Margin = isCompact ? new Thickness(0) : new Thickness(0, 0, 0, 8);
         }
 
         internal void DisposeEmbeddedHost()
