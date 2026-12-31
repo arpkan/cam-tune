@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -39,6 +41,16 @@ jobs:
         with:
           name: CamTune-binaries
           path: |
+            dist/CamTune-win-arm64.exe
+            dist/CamTune-win-x64.exe
+            dist/CamTune.Module.dll
+            dist/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@v4
+        with:
+          subject-path: |
             dist/CamTune-win-arm64.exe
             dist/CamTune-win-x64.exe
             dist/CamTune.Module.dll

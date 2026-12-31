@@ -150,9 +150,18 @@ cam-tune/
 
 ---
 
-## Code Signing
+## Code Signing & Verification
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, release approval roles, and privacy details.
+Official release binaries are built automatically from tagged commits by public GitHub Actions workflows and are currently **unsigned**. On first run, Windows SmartScreen may show an *"Unknown publisher"* warning (choose *More info → Run anyway* only if you downloaded from the official releases page).
+
+Every release from v2.6.0 on includes `SHA256SUMS.txt` and signed [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) (SLSA build provenance):
+
+```powershell
+# Verify build provenance with GitHub CLI
+gh attestation verify CamTune-win-x64.exe --repo arpkan/cam-tune
+```
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for verification details, release approval roles, and privacy policy.
 
 ---
 

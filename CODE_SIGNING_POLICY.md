@@ -1,24 +1,30 @@
-# Code Signing Policy — CamTune
+# Code Signing & Verification Policy — CamTune
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Official CamTune release binaries are currently **unsigned**. Free code signing via the SignPath Foundation is not yet active for this project; this policy will be updated when code signing is enabled in a future release.
 
-## 1. Scope & Signed Artifacts
+## 1. Scope & Artifact Verification
 
 This policy applies to **CamTune**, an open-source Windows 11 webcam tuning and live preview desktop utility (part of the [SnapDeck](https://github.com/arpkan/snap-deck) suite).
 
-- **Signed binaries:** Official tagged release builds (`v*.*.*`) produced automatically by public GitHub Actions CI workflows from this repository (`CamTune-win-arm64.exe`, `CamTune-win-x64.exe`, `CamTune.Module-win-arm64.dll`, `CamTune.Module-win-x64.dll`).
-- **Not signed:** Local developer builds, pull-request preview builds, untagged commits, or third-party binaries not built from this repository's source tree.
-- **Certificate publisher:** Signed binaries display **SignPath Foundation** as the digital signature publisher.
+- **Release artifacts:** Official tagged release builds (`v*.*.*`) produced automatically by public GitHub Actions CI workflows from this repository (`CamTune-win-arm64.exe`, `CamTune-win-x64.exe`, `CamTune.Module.dll`, and `SHA256SUMS.txt`).
+- **Digital signatures & SmartScreen:** Release binaries are not yet Authenticode-signed, so Windows SmartScreen may display an *"Unknown publisher"* warning on first launch (*More info → Run anyway*).
+- **Integrity & provenance verification:** Every tagged release from v2.6.0 on includes:
+  - `SHA256SUMS.txt` generated directly in GitHub Actions for checksum verification (also enforced by SnapDeck's in-app module updater).
+  - Signed [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) (SLSA build provenance via `actions/attest`), verifiable with the GitHub CLI:
+    ```bash
+    gh attestation verify CamTune-win-x64.exe --repo arpkan/cam-tune
+    ```
+- **Untrusted builds:** Local developer builds, pull-request preview builds, untagged commits, or third-party binaries not built from this repository's source tree are not official releases.
 
 ## 2. Team Roles & Release Approval
 
-This project is maintained by a solo developer. Multi-Factor Authentication (MFA) is enforced on both GitHub and SignPath accounts.
+This project is maintained by a solo developer. Multi-Factor Authentication (MFA) is enforced on the GitHub maintainer account.
 
 | Role | Member | Responsibility |
 |---|---|---|
 | **Author / Committer** | `@arpkan` | Writes and commits open-source code to the public repository. |
 | **Reviewer** | `@arpkan` | Reviews all changes and external pull requests before merging to `main`. |
-| **Approver** | `@arpkan` | Verifies the tagged GitHub Actions build artifact and manually approves each signing request in SignPath before publication. |
+| **Approver** | `@arpkan` | Reviews and tags official releases published via GitHub Actions. |
 
 ## 3. Privacy Policy
 
