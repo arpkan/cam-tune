@@ -3,20 +3,20 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
 namespace CamTune
 {
-    public sealed class CamTuneSnapModule : ISnapWidgetModule
+    public sealed class CamTunePopModule : IPopWidgetModule
     {
         private MainWindow? _hostWindow;
-        private ISnapHostContext? _host;
+        private IPopHostContext? _host;
         private bool _disposed;
 
-        public int ContractApiVersion => SnapContractVersion.Current;
+        public int ContractApiVersion => PopContractVersion.Current;
         public string Id => "camtune";
         public string DisplayName => "CamTune";
-        public string Version => "2.6.0";
+        public string Version => "2.7.0";
         public string DefaultHotkey => "Ctrl+Alt+N";
         public string AccentColorHex => "#6EE7B7";
         public bool SupportsSideDrawer => true;
@@ -43,7 +43,7 @@ namespace CamTune
             }
         }
 
-        public void Initialize(ISnapHostContext host)
+        public void Initialize(IPopHostContext host)
         {
             _host = host;
             SettingsManager.OverrideDataDir = host.ActiveDataDir;

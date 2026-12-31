@@ -2,9 +2,9 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 
-namespace SnapDeck.Contracts
+namespace PopDeck.Contracts
 {
-    public static class SnapContractVersion
+    public static class PopContractVersion
     {
         public const int Current = 1;
     }
@@ -25,7 +25,7 @@ namespace SnapDeck.Contracts
         public bool HasAlert { get; init; }
     }
 
-    public interface ISnapHostContext
+    public interface IPopHostContext
     {
         /// <summary>
         /// Active portable directory where this module stores its collision-free &lt;app&gt;-settings.json
@@ -36,7 +36,7 @@ namespace SnapDeck.Contracts
         /// <summary>Current resolved Fluent theme (true = Light, false = Dark).</summary>
         bool IsLightTheme { get; }
 
-        /// <summary>Shows a non-resizing floating toast inside the hosting SnapDeck card or popout window.</summary>
+        /// <summary>Shows a non-resizing floating toast inside the hosting PopDeck card or popout window.</summary>
         void ShowToast(string message, string? actionLabel = null, Action? actionCallback = null, int durationMs = 2300);
 
         /// <summary>Requests toggling the module's secondary sidecar drawer (e.g., CamTune Preview or CalQuick Agenda).</summary>
@@ -47,10 +47,10 @@ namespace SnapDeck.Contracts
     }
 
     /// <summary>
-    /// Minimal additive-only plugin interface implemented by native SnapDeck widget modules
+    /// Minimal additive-only plugin interface implemented by native PopDeck widget modules
     /// (AudioRoute, CamTune, CalQuick, TimePulse, and future suite utilities).
     /// </summary>
-    public interface ISnapWidgetModule : IDisposable
+    public interface IPopWidgetModule : IDisposable
     {
         int ContractApiVersion { get; }
         string Id { get; }
@@ -62,10 +62,10 @@ namespace SnapDeck.Contracts
 
         ImageSource? GetIcon();
 
-        void Initialize(ISnapHostContext host);
+        void Initialize(IPopHostContext host);
 
         /// <summary>
-        /// Returns the live re-parentable main WPF body element (hosted in SnapDeck's Unified Drawer,
+        /// Returns the live re-parentable main WPF body element (hosted in PopDeck's Unified Drawer,
         /// All-Docked view, or an independent PopoutHostWindow without losing state).
         /// </summary>
         FrameworkElement CreateMainView();
@@ -80,7 +80,7 @@ namespace SnapDeck.Contracts
         void ApplyTheme(bool isLight);
 
         /// <summary>
-        /// Optional: Toggles between Compact (for SnapDeck All-Docked Bento/Board cards)
+        /// Optional: Toggles between Compact (for PopDeck All-Docked Bento/Board cards)
         /// and Full density in-place via Visibility.Collapsed without resetting live state.
         /// </summary>
         void SetCompactMode(bool isCompact) { }

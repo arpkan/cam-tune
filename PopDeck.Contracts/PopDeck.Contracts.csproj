@@ -5,9 +5,9 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>SnapDeck.Contracts</AssemblyName>
-    <RootNamespace>SnapDeck.Contracts</RootNamespace>
+    <AssemblyName>PopDeck.Contracts</AssemblyName>
+    <RootNamespace>PopDeck.Contracts</RootNamespace>
     <Version>1.0.0</Version>
-    <Description>Additive-only plugin contract (ISnapWidgetModule v1) for native SnapDeck desktop widget modules.</Description>
+    <Description>Additive-only plugin contract (IPopWidgetModule v1) for native PopDeck desktop widget modules.</Description>
   </PropertyGroup>
 </Project>

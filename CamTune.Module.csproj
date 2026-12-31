@@ -8,15 +8,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyName>CamTune.Module</AssemblyName>
+    <AssemblyName>CamTune.PopDeck</AssemblyName>
     <RootNamespace>CamTune</RootNamespace>
-    <Version>2.6.0</Version>
-    <Description>SnapDeck native widget module for CamTune (live webcam tuning, presets, and sidecar preview).</Description>
+    <Version>2.7.0</Version>
+    <Description>PopDeck native widget module for CamTune (live webcam tuning, presets, and sidecar preview).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="SnapDeck.Contracts\SnapDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="PopDeck.Contracts\PopDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
     <Compile Include="src\**\*.cs" Exclude="src\App.cs" />
     <Compile Include="module\**\*.cs" />
     <EmbeddedResource Include="assets\camtune.ico" LogicalName="CamTune.assets.camtune.ico" />

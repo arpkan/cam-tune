@@ -936,7 +936,7 @@ namespace CamTune
             var camIcon = CreateVectorIcon(GeoCamera, 14, "BrushAccent", strokeWidth: 1.85);
             if (_isEmbeddedHost)
             {
-                // SnapDeck does not show CamTune's header, so this icon is the Live Preview button there
+                // PopDeck does not show CamTune's header, so this icon is the Live Preview button there
                 _embeddedPreviewBtn = CreateRoundedButton(camIcon, cornerRadius: 6, padding: new Thickness(0));
                 _embeddedPreviewBtn.Width = 26;
                 _embeddedPreviewBtn.Height = 24;
@@ -1792,7 +1792,7 @@ namespace CamTune
 
                 var hostNote = new TextBlock
                 {
-                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in SnapDeck Settings.",
+                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in PopDeck Settings.",
                     FontFamily = UiFont,
                     FontSize = 10.5,
                     TextWrapping = TextWrapping.Wrap,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.4</title>
+  <title>CamTune — Specification v2.5</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.4</h1>
+      <h1>CamTune — Specification v2.5</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.4 · App v2.6.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.5 · App v2.7.0)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
@@ -682,20 +682,20 @@
           <tr><td><code>src/MediaFoundationPreview.cs</code></td><td>Zero-dependency Media Foundation <code>IMFSourceReader</code> preview grabber converting NV12/YUY2/MJPG to BGRA32 natively on ARM64 &amp; x64 with instant stream teardown.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+N</code> (show/hide).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + green Live Preview badge) and dynamically rebuilt context menu for cameras, presets, preview, and reset.</td></tr>
-          <tr><td><code>src/MainWindow.cs</code></td><td>Side-docked preview drawer, unified Camera+Presets top card, floating Save Preset overlay, steady-height tabbed tuning deck, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor pixel clamping &amp; per-monitor scaling, Settings subview, Undo toast state machine, and embedded SnapDeck <code>SetCompactMode(bool)</code> support.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td>Side-docked preview drawer, unified Camera+Presets top card, floating Save Preset overlay, steady-height tabbed tuning deck, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor pixel clamping &amp; per-monitor scaling, Settings subview, Undo toast state machine, and embedded PopDeck <code>SetCompactMode(bool)</code> support.</td></tr>
         </tbody>
       </table>
 
-      <h3>§7.2a SnapDeck Module Compact Mode (<code>ISnapWidgetModule.SetCompactMode(bool isCompact)</code>)</h3>
+      <h3>§7.2a PopDeck Module Compact Mode (<code>IPopWidgetModule.SetCompactMode(bool isCompact)</code>)</h3>
       <p>
-        When hosted inside <strong>SnapDeck</strong>'s <code>⊞ All Docked</code> dashboard, CamTune implements
+        When hosted inside <strong>PopDeck</strong>'s <code>⊞ All Docked</code> dashboard, CamTune implements
         <code>SetCompactMode(bool isCompact)</code> in-place via simple WPF <code>Visibility.Collapsed</code> toggling
         (no second UI tree; standalone mode always runs Full):
       </p>
       <ul>
         <li><strong>Compact (<code>isCompact == true</code>):</strong> Keeps the active camera selector header and <strong>1-tap Preset pills</strong> visible and immediately usable; collapses the tabbed manual tuning sliders (Lens / Color / Lighting) so the card fits cleanly in a 2-Col / 3-Col Bento dashboard.</li>
         <li><strong>Full (<code>isCompact == false</code>):</strong> Restores the full tabbed Exposure / Brightness / Contrast / White Balance tuning deck (always active in Single-Widget view, Pop-Out windows, and standalone <code>CamTune.exe</code>).</li>
-        <li><strong>Live Preview button:</strong> SnapDeck does not show CamTune's own header, so in embedded mode the camera icon beside the camera chips is the Live Preview button, in Compact and Full. It opens or closes SnapDeck's side panel and is highlighted while the video is on. In standalone mode it stays a plain icon.</li>
+        <li><strong>Live Preview button:</strong> PopDeck does not show CamTune's own header, so in embedded mode the camera icon beside the camera chips is the Live Preview button, in Compact and Full. It opens or closes PopDeck's side panel and is highlighted while the video is on. In standalone mode it stays a plain icon.</li>
       </ul>
 
       <h3>§7.3 Settings JSON Schema (<code>camtune-settings.json</code> next to <code>CamTune.exe</code>)</h3>
@@ -773,11 +773,18 @@
         </thead>
         <tbody>
           <tr>
+            <td><code>v2.5</code></td>
+            <td>2026-12-31</td>
+            <td>
+              <strong>SnapDeck is now called PopDeck</strong> (App <code>v2.7.0</code>). The widget file is now <code>CamTune.PopDeck.dll</code> instead of <code>CamTune.Module.dll</code>, and needs PopDeck 2.0 or later. CamTune itself works as before.
+            </td>
+          </tr>
+          <tr>
             <td><code>v2.4</code></td>
             <td>2026-12-29</td>
             <td>
-              Added <strong>SnapDeck Embedded Compact Mode</strong> specification (§7.2a): implemented
-              <code>ISnapWidgetModule.SetCompactMode(bool isCompact)</code> inside CamTune so SnapDeck's
+              Added <strong>PopDeck Embedded Compact Mode</strong> specification (§7.2a): implemented
+              <code>IPopWidgetModule.SetCompactMode(bool isCompact)</code> inside CamTune so PopDeck's
               <code>⊞ All Docked</code> dashboard can toggle each card cleanly between <em>Compact</em> (Camera header +
               1-tap Preset pills) and <em>Full</em> (adds manual adjustment sliders) via <code>Visibility.Collapsed</code>.
             </td>
@@ -786,9 +793,9 @@
             <td><code>v2.3</code></td>
             <td>2026-12-29</td>
             <td>
-              Standardized portable config filename across the 5-app SnapDeck suite (§2, §3, §4, §7.2, §7.3): renamed
+              Standardized portable config filename across the 5-app PopDeck suite (§2, §3, §4, §7.2, §7.3): renamed
               <code>settings.json</code> to collision-free <strong><code>camtune-settings.json</code></strong>
-              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) in pure portable
+              (matching <code>timepulse-settings.json</code> and <code>popdeck-settings.json</code>) in pure portable
               mode directly beside <code>CamTune.exe</code> (no <code>%APPDATA%</code> fallback or legacy migration).
             </td>
           </tr>

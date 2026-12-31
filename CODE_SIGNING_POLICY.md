@@ -4,12 +4,12 @@ Official CamTune release binaries are currently **unsigned**. Free code signing 
 
 ## 1. Scope & Artifact Verification
 
-This policy applies to **CamTune**, an open-source Windows 11 webcam tuning and live preview desktop utility (part of the [SnapDeck](https://github.com/arpkan/snap-deck) suite).
+This policy applies to **CamTune**, an open-source Windows 11 webcam tuning and live preview desktop utility (part of the [PopDeck](https://github.com/arpkan/pop-deck) suite).
 
-- **Release artifacts:** Official tagged release builds (`v*.*.*`) produced automatically by public GitHub Actions CI workflows from this repository (`CamTune-win-arm64.exe`, `CamTune-win-x64.exe`, `CamTune.Module.dll`, and `SHA256SUMS.txt`).
+- **Release artifacts:** Official tagged release builds (`v*.*.*`) produced automatically by public GitHub Actions CI workflows from this repository (`CamTune-win-arm64.exe`, `CamTune-win-x64.exe`, `CamTune.PopDeck.dll`, and `SHA256SUMS.txt`).
 - **Digital signatures & SmartScreen:** Release binaries are not yet Authenticode-signed, so Windows SmartScreen may display an *"Unknown publisher"* warning on first launch (*More info → Run anyway*).
 - **Integrity & provenance verification:** Every tagged release from v2.6.0 on includes:
-  - `SHA256SUMS.txt` generated directly in GitHub Actions for checksum verification (also enforced by SnapDeck's in-app module updater).
+  - `SHA256SUMS.txt` generated directly in GitHub Actions for checksum verification (also enforced by PopDeck's in-app module updater).
   - Signed [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) (SLSA build provenance via `actions/attest`), verifiable with the GitHub CLI:
     ```bash
     gh attestation verify CamTune-win-x64.exe --repo arpkan/cam-tune
