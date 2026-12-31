@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — UI Design v2.2</title>
+  <title>CamTune — UI Design v2.3</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -231,14 +231,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.2)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">CamTune — Interactive UI Design (v2.3)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Side Preview · Presets · AudioRoute Suite</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Ultra-compact floating webcam tuner with a <strong class="text-[var(--foreground)]">side-docked Live Preview</strong>, <strong class="text-[var(--foreground)]">floating Save Preset popover</strong>, <strong class="text-[var(--foreground)]">steady-height tabbed controls</strong>, and full <strong class="text-[var(--foreground)]">AudioRoute</strong> visual &amp; scaling consistency.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
+          <a href="./cam-tune-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.6 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <span class="text-xs text-[var(--muted-foreground)]">Try toggling Live Preview or + Save — notice controls stay 100% motionless!</span>
         </div>
@@ -520,11 +520,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.2</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.3</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.2 · 2026-12-27</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.3 · 2026-12-31</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.6 and App v2.7.0: added <strong class="text-[var(--foreground)]">Restore last camera values</strong> and <strong class="text-[var(--foreground)]">Start Minimized to Tray</strong> to Settings. CamTune is also a widget for <strong class="text-[var(--foreground)]">PopDeck</strong>: there, the camera icon beside the camera chips opens the live video, as a card in All Docked or as a side panel in the single-app view.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.2 · 2026-12-27</span>
           <span class="text-[var(--muted-foreground)]">Standardized the 4 header action buttons to <strong class="text-[var(--foreground)]">32×32 px</strong> (matching AudioRoute &amp; CalQuick) with the <strong class="text-[var(--foreground)]">smooth 8-tooth rounded Fluent gear</strong> icon.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -633,6 +637,8 @@
         presetPopoverOpen: false,
         pinnedTop: true,
         startup: true,
+        startMin: false,
+        restoreLast: true,
         hotkeys: true,
         scale: 125,
         cardWidth: 380,
@@ -1313,9 +1319,13 @@
           </div>
 
           <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            ${renderFluentSwitch('Restore last camera values', 'Re-apply last tuning on startup & wake', state.restoreLast, "state.restoreLast=!state.restoreLast;render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Mirror Live Preview', 'Flip preview horizontally like a mirror', state.mirrorPreview, "toggleMirror()")}
             <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;showToast(state.startup?'Auto-start enabled':'Auto-start disabled');render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Start Minimized to Tray', 'Start hidden in tray; otherwise remember last state', state.startMin, "state.startMin=!state.startMin;showToast(state.startMin?'Start minimized enabled':'Start minimized disabled (remembers last state)');render();")}
             <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+N to show / hide', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
           </div>

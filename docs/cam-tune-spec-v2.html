@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.5</title>
+  <title>CamTune — Specification v2.6</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.5</h1>
+      <h1>CamTune — Specification v2.6</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.5 · App v2.7.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.6 · App v2.7.0)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-30</span>
-        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.2 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-31</span>
+        <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.3 →</a>
       </div>
     </header>
 
@@ -440,6 +440,7 @@
             <li><em>Restore last camera values</em> — automatically saves each camera's latest slider values and <code>Auto</code> flags to <code>LastCameraValues</code> in <code>camtune-settings.json</code> and re-applies them on app startup and Windows sleep/wake.</li>
             <li><em>Mirror Live Preview</em> — flips live preview horizontally (synced with the Mirror pill on the preview drawer).</li>
             <li><em>Start with Windows</em> — reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CamTune</code> (shows error toast on write failure).</li>
+            <li><em>Start Minimized to Tray</em> — when ON, CamTune always starts hidden in the tray; when OFF (default), it starts shown or hidden as it was last time (<code>LastWindowVisible</code>). Synced with the tray menu's <em>Start Minimized</em>.</li>
             <li><em>Global Hotkey</em> — enables <code>Ctrl+Alt+N</code> (show/hide widget), reporting any registration conflict via toast.</li>
           </ul>
         </li>
@@ -466,7 +467,7 @@
             <li><strong>Camera ▸</strong> (visible cameras in custom <code>CameraOrder</code>, active checked) &amp; <strong>Presets ▸</strong> (saved presets for active camera, active checked)</li>
             <li><strong>Reset Camera Defaults</strong></li>
             <li><em>Separator</em></li>
-            <li><strong>Always on Top</strong>, <strong>Start with Windows</strong>, <strong>Reset Position &amp; Size</strong></li>
+            <li><strong>Always on Top</strong>, <strong>Start with Windows</strong>, <strong>Start Minimized</strong>, <strong>Reset Position &amp; Size</strong></li>
             <li><em>Separator</em></li>
             <li><strong>Exit</strong></li>
           </ol>
@@ -683,6 +684,8 @@
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+N</code> (show/hide).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + green Live Preview badge) and dynamically rebuilt context menu for cameras, presets, preview, and reset.</td></tr>
           <tr><td><code>src/MainWindow.cs</code></td><td>Side-docked preview drawer, unified Camera+Presets top card, floating Save Preset overlay, steady-height tabbed tuning deck, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor pixel clamping &amp; per-monitor scaling, Settings subview, Undo toast state machine, and embedded PopDeck <code>SetCompactMode(bool)</code> support.</td></tr>
+          <tr><td><code>module/CamTunePopModule.cs</code></td><td>Adapter that lets PopDeck host CamTune as <code>CamTune.PopDeck.dll</code> (built by <code>CamTune.Module.csproj</code>).</td></tr>
+          <tr><td><code>PopDeck.Contracts/IPopWidgetModule.cs</code></td><td>Copy of the shared PopDeck plugin interface, identical in all five repositories.</td></tr>
         </tbody>
       </table>
 
@@ -695,7 +698,7 @@
       <ul>
         <li><strong>Compact (<code>isCompact == true</code>):</strong> Keeps the active camera selector header and <strong>1-tap Preset pills</strong> visible and immediately usable; collapses the tabbed manual tuning sliders (Lens / Color / Lighting) so the card fits cleanly in a 2-Col / 3-Col Bento dashboard.</li>
         <li><strong>Full (<code>isCompact == false</code>):</strong> Restores the full tabbed Exposure / Brightness / Contrast / White Balance tuning deck (always active in Single-Widget view, Pop-Out windows, and standalone <code>CamTune.exe</code>).</li>
-        <li><strong>Live Preview button:</strong> PopDeck does not show CamTune's own header, so in embedded mode the camera icon beside the camera chips is the Live Preview button, in Compact and Full. It opens or closes PopDeck's side panel and is highlighted while the video is on. In standalone mode it stays a plain icon.</li>
+        <li><strong>Live Preview button:</strong> PopDeck does not show CamTune's own header, so in embedded mode the camera icon beside the camera chips is the Live Preview button, in Compact and Full. It opens or closes the live video and is highlighted while the video is on. In <code>⊞ All Docked</code> (PopDeck <code>v2.1</code>) the video is its own card on the board; in the single-app view and in a pop-out window it is a side panel. In standalone mode it stays a plain icon.</li>
       </ul>
 
       <h3>§7.3 Settings JSON Schema (<code>camtune-settings.json</code> next to <code>CamTune.exe</code>)</h3>
@@ -710,10 +713,13 @@
   "CustomHeightDip": null,
   "PreviewWidthDip": 280.0,
   "AlwaysOnTop": true,
+  "StartMinimized": false,
+  "LastWindowVisible": true,
   "HotkeysEnabled": true,
   "ThemePreference": "Auto",
   "MirrorPreview": true,
   "PreviewFillCrop": false,
+  "RestoreLastCameraValues": true,
   "ActiveTab": "Lens",
   "SelectedCameraPath": "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global",
   "CameraOrder": [
@@ -728,6 +734,14 @@
   "MonitorScalePercent": {
     "\\\\.\\DISPLAY1": 100,
     "\\\\.\\DISPLAY2": 125
+  },
+  "LastCameraValues": {          // per camera, when RestoreLastCameraValues is on
+    "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global": {
+      "Focus": { "Value": 35, "IsAuto": false }
+    }
+  },
+  "LastActivePresets": {         // last preset used per camera
+    "\\\\?\\usb#vid_3443&amp;pid_930d&amp;mi_00#...\\global": "Meeting"
   },
   "Presets": [
     {
@@ -757,6 +771,8 @@
         <li><span class="qa-id">QA-07</span><strong>Free 2-Axis Resizing &amp; Persistence:</strong> Dragging edges/corners resizes width (<code>340–760 px</code>), height (<code>250+ px</code>), and preview sidecar width (<code>200–480 px</code>) cleanly via mouse or touch; double-clicking bottom/corner restores Auto-Fit height; <em>Reset Position &amp; Size</em> restores defaults; dimensions persist and clamp inside <code>rcWork</code> across displays.</li>
         <li><span class="qa-id">QA-08</span><strong>AudioRoute Visual &amp; Scale Consistency:</strong> Matches AudioRoute fonts, Dark/Light/Auto live theme tokens, per-monitor remembered scaling (<code>85%–160%</code>) with <code>[ − ] % [ + ]</code> stepper + presets + <code>Ctrl +/-/0</code>, physical pixel multi-monitor persistence, Fluent toggle switches, and locked-height Settings subview.</li>
         <li><span class="qa-id">QA-09</span><strong>Tray Badge, Hotkey &amp; Clean Shutdown:</strong> Tray icon switches to cached green-badge icon while Live Preview is active (zero GDI leaks); <code>Ctrl+Alt+N</code> toggles show/hide globally with conflict reporting; Quit and Windows logoff/shutdown dispose all COM, Media Foundation, hotkey, and tray resources cleanly.</li>
+        <li><span class="qa-id">QA-10</span><strong>Start Minimized &amp; Restore:</strong> With <em>Start Minimized to Tray</em> on, CamTune starts hidden and <code>Ctrl+Alt+N</code> shows it. With <em>Restore last camera values</em> on, the last slider values of each camera come back after a restart.</li>
+        <li><span class="qa-id">QA-11</span><strong>Live Video in PopDeck:</strong> The camera icon opens the live video as a card in <code>⊞ All Docked</code> and as a side panel in the single-app view and pop-out window. Closing it turns the camera off.</li>
       </ul>
     </section>
 
@@ -772,6 +788,13 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.6</code></td>
+            <td>2026-12-31</td>
+            <td>
+              <strong>Brought this document up to date with App <code>v2.7.0</code></strong>; the app itself did not change. Added Start Minimized (§4, §5, §7.3), the settings that restore the last camera values (§7.3), the missing files in the source map (§7.2), live video as a card in PopDeck <code>v2.1</code> (§7.2a), and QA-10 and QA-11 (§8).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.5</code></td>
             <td>2026-12-31</td>
