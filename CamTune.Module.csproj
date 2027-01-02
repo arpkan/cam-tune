@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>CamTune.PopDeck</AssemblyName>
     <RootNamespace>CamTune</RootNamespace>
-    <Version>2.7.0</Version>
+    <Version>2.7.1</Version>
     <Description>PopDeck native widget module for CamTune (live webcam tuning, presets, and sidecar preview).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

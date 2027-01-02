@@ -16,7 +16,7 @@ namespace CamTune
         public int ContractApiVersion => PopContractVersion.Current;
         public string Id => "camtune";
         public string DisplayName => "CamTune";
-        public string Version => "2.7.0";
+        public string Version => "2.7.1";
         public string DefaultHotkey => "Ctrl+Alt+N";
         public string AccentColorHex => "#6EE7B7";
         public bool SupportsSideDrawer => true;

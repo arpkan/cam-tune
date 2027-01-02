@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CamTune — Specification v2.6</title>
+  <title>CamTune — Specification v2.7</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>CamTune — Specification v2.6</h1>
+      <h1>CamTune — Specification v2.7</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.6 · App v2.7.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.7 · App v2.7.1)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Design Family:</strong> AudioRoute Sibling Suite</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-31</span>
+        <span class="badge"><strong>Updated:</strong> 2027-01-02</span>
         <a class="nav-link primary" href="./cam-tune-ui-v2.html">Interactive UI Design v2.3 →</a>
       </div>
     </header>
@@ -447,6 +447,7 @@
         <li><strong>UI Size (This Monitor):</strong> Identical to AudioRoute — displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to <code>100%</code>), and 3 quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) spanning <code>85%–160%</code>.</li>
         <li><strong>Appearance (Theme Sync):</strong> 3-button segmented selector: <code>Auto</code> (live Windows 11 Light/Dark sync), <code>Dark</code>, and <code>Light</code>.</li>
         <li><strong>Utility Footer Row:</strong> <em>Reset Position &amp; Size</em> (docks to current monitor and restores <code>380 px × Auto-fit</code>), <em>Win Camera</em> (opens <code>ms-settings:camera</code>), and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
+        <li><strong>Version Line:</strong> Centered below everything else, also inside PopDeck: <code>CamTune version 2.7.1</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>). It is read from the running program, so it always tells which version is open.</li>
       </ul>
     </section>
 
@@ -788,6 +789,13 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.7</code></td>
+            <td>2027-01-02</td>
+            <td>
+              <strong>Settings shows the version</strong> (App <code>v2.7.1</code>), as the last line, the same in all apps of the suite.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.6</code></td>
             <td>2026-12-31</td>

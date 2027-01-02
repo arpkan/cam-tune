@@ -1802,8 +1802,26 @@ namespace CamTune
                 stack.Children.Add(hostNote);
             }
 
+            stack.Children.Add(CreateVersionLine());
             card.Child = stack;
             return card;
+        }
+
+        /// <summary>Last line of Settings: the version that is running.</summary>
+        private static string VersionText => $"CamTune version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+
+        private static TextBlock CreateVersionLine()
+        {
+            var line = new TextBlock
+            {
+                Text = VersionText,
+                FontFamily = UiFont,
+                FontSize = 10.5,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            BindRes(line, TextBlock.ForegroundProperty, "BrushTextSecondary");
+            return line;
         }
 
         private static Border CreateSettingsGroupCard()

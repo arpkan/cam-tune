@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace PopDeck.Contracts
@@ -48,7 +49,7 @@ namespace PopDeck.Contracts
 
     /// <summary>
     /// Minimal additive-only plugin interface implemented by native PopDeck widget modules
-    /// (AudioRoute, CamTune, CalQuick, TimePulse, and future suite utilities).
+    /// (AudioRoute, CamTune, CalQuick, TimePulse, JotPad, and future suite utilities).
     /// </summary>
     public interface IPopWidgetModule : IDisposable
     {
@@ -87,6 +88,24 @@ namespace PopDeck.Contracts
 
         /// <summary>Optional action invoked when the user clicks the module's header alert pill.</summary>
         void OnHeaderPillClicked() { }
+
+        /// <summary>
+        /// Optional: called after PopDeck opened this widget with the widget's own shortcut, so it can put the cursor
+        /// where one types. Not called when the widget is opened by a click.
+        /// </summary>
+        void OnOpenedByShortcut() { }
+
+        /// <summary>
+        /// Optional: asked when the widget's own shortcut is pressed while the widget is open. False: PopDeck hides it.
+        /// True: it stays open and OnOpenedByShortcut is called, for a widget whose cursor is not yet where one types.
+        /// </summary>
+        bool StaysOpenOnShortcut => false;
+
+        /// <summary>
+        /// Optional: a key was pressed while the cursor is in this widget. Called before PopDeck uses the key itself;
+        /// set Handled to keep it, for example for an Esc that takes back a change and must not close the drawer.
+        /// </summary>
+        void OnPreviewKeyDown(KeyEventArgs e) { }
 
         /// <summary>Raised whenever the module's live status dot or header countdown/alert pill changes.</summary>
         event Action<WidgetBadgeState>? BadgeChanged;
